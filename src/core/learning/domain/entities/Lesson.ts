@@ -2,7 +2,7 @@ import { BaseEntity } from "@/core/shared/domain/BaseEntity";
 import { Level, isLevel } from "../value-objects/Level";
 import { CelestialType } from "../value-objects/CelestialType";
 import { AstroData } from "../value-objects/AstroData";
-import type { InteractiveElement } from "../value-objects/Exercise";
+import type { InteractiveElement, QuizQuestion } from "../value-objects/Exercise";
 import type { Language } from "@/core/shared/domain/Language";
 
 export interface LessonFrontmatter {
@@ -23,6 +23,7 @@ export interface LessonFrontmatter {
   prerequisites: string[];
   tags: string[];
   interactive_elements: InteractiveElement[];
+  quiz_questions?: QuizQuestion[];
   achievement: string;
 }
 
@@ -42,6 +43,7 @@ export class Lesson extends BaseEntity {
     public readonly prerequisites: string[],
     public readonly tags: string[],
     public readonly interactiveElements: InteractiveElement[],
+    public readonly quizQuestions: QuizQuestion[],
     public readonly achievementId: string,
     public readonly content: string,
   ) {
@@ -77,6 +79,7 @@ export class Lesson extends BaseEntity {
       frontmatter.prerequisites,
       frontmatter.tags,
       frontmatter.interactive_elements,
+      frontmatter.quiz_questions ?? [],
       frontmatter.achievement,
       content,
     );

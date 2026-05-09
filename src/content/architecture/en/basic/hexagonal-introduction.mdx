@@ -5,12 +5,12 @@ title_es: "Introducción a la Arquitectura Hexagonal"
 level: "basic"
 module: "hexagonal-fundamentals"
 order: 1
-duration_minutes: 30
+duration_minutes: 35
 celestial_body:
   name: "Kepler-186f"
   type: "exoplanet"
-  description_es: "Primer exoplaneta del tamaño de la Tierra descubierto en la zona habitable de su estrella."
-  description_en: "First Earth-sized exoplanet discovered in the habitable zone of its star."
+  description_en: "First Earth-sized exoplanet discovered in the habitable zone of its star. Orbits a red dwarf 500 light-years away."
+  description_es: "Primer exoplaneta del tamaño de la Tierra descubierto en la zona habitable de su estrella. Orbita una enana roja a 500 años luz."
   real_facts:
     - "Discovered in 2014 by the Kepler telescope"
     - "Its orbit lasts 130 Earth days"
@@ -21,26 +21,189 @@ prerequisites: []
 tags: ["hexagonal", "architecture", "ports", "adapters"]
 interactive_elements:
   - type: "quiz"
-    title_es: "Quiz: Conceptos Básicos"
-    title_en: "Quiz: Basic Concepts"
-    questions: 3
-  - type: "code_sandbox"
-    title_es: "Sandbox: Tu Primer Puerto"
-    title_en: "Sandbox: Your First Port"
-    language: "typescript"
+    title_en: "Quiz: Hexagonal Architecture Concepts"
+    title_es: "Quiz: Conceptos de Arquitectura Hexagonal"
   - type: "exercise"
-    title_es: "Ejercicio: Identifica Puertos y Adaptadores"
-    title_en: "Exercise: Identify Ports and Adapters"
+    title_en: "Exercise: Identify Layers in Your Current Project"
+    title_es: "Ejercicio: Identifica Capas en tu Proyecto Actual"
+    description_en: "Take a real project you know and identify which parts would be domain, ports, and adapters."
+    description_es: "Toma un proyecto real que conozcas e identifica qué partes serían dominio, puertos y adaptadores."
+    hints:
+      - "Domain is pure business rules: validations, calculations, entities. It should never import Express, React, or PostgreSQL."
+      - "Ports are TypeScript interfaces. Look for interfaces defining operations like save(), findById(), sendEmail()."
+      - "Adapters are concrete implementations: your DB connection, HTTP controllers, email service."
+      - "Reference: https://github.com/tomasplz/cosmos-architect — this project itself uses hexagonal, check src/core/"
+quiz_questions:
+  - id: "h-q1"
+    question_en: "Who proposed Hexagonal Architecture?"
+    question_es: "¿Quién propuso la Arquitectura Hexagonal?"
+    options:
+      - en: "Robert C. Martin"
+        es: "Robert C. Martin"
+      - en: "Alistair Cockburn"
+        es: "Alistair Cockburn"
+      - en: "Martin Fowler"
+        es: "Martin Fowler"
+      - en: "Eric Evans"
+        es: "Eric Evans"
+    correctIndex: 1
+    explanation_en: "Alistair Cockburn proposed Hexagonal Architecture (also called Ports and Adapters) in 2005."
+    explanation_es: "Alistair Cockburn propuso la Arquitectura Hexagonal (también llamada Puertos y Adaptadores) en 2005."
+  - id: "h-q2"
+    question_en: "What is the fundamental dependency rule in hexagonal architecture?"
+    question_es: "¿Cuál es la regla de dependencia fundamental en la arquitectura hexagonal?"
+    options:
+      - en: "Infrastructure defines the domain"
+        es: "La infraestructura define el dominio"
+      - en: "The domain NEVER depends on infrastructure"
+        es: "El dominio NUNCA depende de la infraestructura"
+      - en: "Everything must depend on a database"
+        es: "Todo debe depender de una base de datos"
+      - en: "Controllers must contain all logic"
+        es: "Los controladores deben contener toda la lógica"
+    correctIndex: 1
+    explanation_en: "The domain must be completely independent of infrastructure. Infrastructure depends on the domain, not the other way around."
+    explanation_es: "El dominio debe ser completamente independiente de la infraestructura. La infraestructura depende del dominio, no al revés."
+  - id: "h-q3"
+    question_en: "What is a 'port' in hexagonal architecture?"
+    question_es: "¿Qué es un 'puerto' en arquitectura hexagonal?"
+    options:
+      - en: "An HTTP endpoint"
+        es: "Un endpoint HTTP"
+      - en: "A network port number (like port 8080)"
+        es: "Un número de red (como el puerto 8080)"
+      - en: "An interface that defines a contract between the domain and the outside"
+        es: "Una interfaz que define un contrato entre el dominio y el exterior"
+      - en: "A database adapter"
+        es: "Un adaptador de base de datos"
+    correctIndex: 2
+    explanation_en: "Ports are interfaces (contracts) that define how the domain communicates with the outside world. They contain no implementation."
+    explanation_es: "Los puertos son interfaces (contratos) que definen cómo se comunica el dominio con el mundo exterior. No contienen implementación."
+  - id: "h-q4"
+    question_en: "What is an 'adapter'?"
+    question_es: "¿Qué es un 'adaptador'?"
+    options:
+      - en: "An external library"
+        es: "Una librería externa"
+      - en: "A concrete implementation of a port"
+        es: "Una implementación concreta de un puerto"
+      - en: "A UI design pattern"
+        es: "Un patrón de diseño para UI"
+      - en: "A type of database"
+        es: "Un tipo de base de datos"
+    correctIndex: 1
+    explanation_en: "An adapter is the concrete implementation of a port. For example, PostgresUserRepository is an adapter that implements the UserRepository port."
+    explanation_es: "Un adaptador es la implementación concreta de un puerto. Por ejemplo, un PostgresUserRepository es un adaptador que implementa el puerto UserRepository."
+  - id: "h-q5"
+    question_en: "What are the two types of ports in hexagonal architecture?"
+    question_es: "¿Cuáles son los dos tipos de puertos en arquitectura hexagonal?"
+    options:
+      - en: "Primary and secondary (input and output)"
+        es: "Primarios y secundarios (entrada y salida)"
+      - en: "Fast and slow"
+        es: "Rápidos y lentos"
+      - en: "Synchronous and asynchronous"
+        es: "Síncronos y asíncronos"
+      - en: "Internal and external"
+        es: "Internos y externos"
+    correctIndex: 0
+    explanation_en: "Primary ports (input/driving) define how the domain is invoked. Secondary ports (output/driven) define how the domain invokes the outside."
+    explanation_es: "Los puertos primarios (entrada/driving) definen cómo se invoca al dominio. Los puertos secundarios (salida/driven) definen cómo el dominio invoca al exterior."
+  - id: "h-q6"
+    question_en: "Where should business logic live in hexagonal architecture?"
+    question_es: "¿Dónde debe vivir la lógica de negocio en una arquitectura hexagonal?"
+    options:
+      - en: "In HTTP controllers"
+        es: "En los controladores HTTP"
+      - en: "In the domain (core)"
+        es: "En el dominio (core)"
+      - en: "In the database"
+        es: "En la base de datos"
+      - en: "In middleware"
+        es: "En los middlewares"
+    correctIndex: 1
+    explanation_en: "All business logic must be in the domain (core), completely isolated from frameworks, databases, and infrastructure details."
+    explanation_es: "Toda la lógica de negocio debe estar en el dominio (core), completamente aislada de frameworks, bases de datos y detalles de infraestructura."
+  - id: "h-q7"
+    question_en: "What is the main benefit of separating domain from infrastructure?"
+    question_es: "¿Qué beneficio principal obtienes al separar el dominio de la infraestructura?"
+    options:
+      - en: "Code runs faster"
+        es: "El código se ejecuta más rápido"
+      - en: "You can test the domain without databases or HTTP"
+        es: "Puedes testear el dominio sin bases de datos ni HTTP"
+      - en: "Reduces bundle size"
+        es: "Reduce el tamaño del bundle"
+      - en: "Removes the need for TypeScript"
+        es: "Elimina la necesidad de TypeScript"
+    correctIndex: 1
+    explanation_en: "By separating the domain, you can test it with in-memory repositories, without needing to spin up databases, HTTP servers, or real infrastructure."
+    explanation_es: "Al separar el dominio, puedes probarlo con repositorios en memoria, sin necesidad de levantar bases de datos, servidores HTTP ni infraestructura real."
+  - id: "h-q8"
+    question_en: "In hexagonal request flow, what does the input adapter do?"
+    question_es: "En el flujo de una petición hexagonal, ¿qué hace el adaptador de entrada?"
+    options:
+      - en: "Saves data to the database"
+        es: "Guarda datos en la base de datos"
+      - en: "Converts an external request into a domain call"
+        es: "Convierte una petición externa en una llamada al dominio"
+      - en: "Renders HTML"
+        es: "Renderiza HTML"
+      - en: "Executes business rules"
+        es: "Ejecuta reglas de negocio"
+    correctIndex: 1
+    explanation_en: "The input adapter (e.g., an HTTP controller) translates the external request into domain objects and calls the corresponding use case."
+    explanation_es: "El adaptador de entrada (ej. un controlador HTTP) traduce la petición externa a objetos del dominio y llama al caso de uso correspondiente."
+  - id: "h-q9"
+    question_en: "Is it valid for a domain entity to have a save() method?"
+    question_es: "¿Es válido que una entidad del dominio tenga un método save()?"
+    options:
+      - en: "Yes, it's good practice"
+        es: "Sí, es una buena práctica"
+      - en: "No, the entity should not know persistence details"
+        es: "No, la entidad no debe conocer detalles de persistencia"
+      - en: "Only if using an ORM"
+        es: "Solo si usas un ORM"
+      - en: "Depends on the language"
+        es: "Depende del lenguaje"
+    correctIndex: 1
+    explanation_en: "Domain entities should not have persistence methods. That's the responsibility of a repository (output port)."
+    explanation_es: "Las entidades del dominio no deben tener métodos de persistencia. Eso es responsabilidad de un repositorio (puerto de salida)."
+  - id: "h-q10"
+    question_en: "What is another name for Hexagonal Architecture?"
+    question_es: "¿Qué otro nombre recibe la Arquitectura Hexagonal?"
+    options:
+      - en: "Layered Architecture"
+        es: "Arquitectura en Capas"
+      - en: "Ports and Adapters"
+        es: "Puertos y Adaptadores"
+      - en: "Microservices Architecture"
+        es: "Arquitectura de Microservicios"
+      - en: "MVC Architecture"
+        es: "Arquitectura MVC"
+    correctIndex: 1
+    explanation_en: "Hexagonal Architecture is also known as 'Ports and Adapters', named by Alistair Cockburn."
+    explanation_es: "Arquitectura Hexagonal también se conoce como 'Puertos y Adaptadores' (Ports and Adapters), nombre dado por Alistair Cockburn."
 achievement: "exoplanet-explorer"
 ---
 
 # Introduction to Hexagonal Architecture
 
-## What is Hexagonal Architecture?
+## What Is Hexagonal Architecture?
 
-Hexagonal Architecture, also known as **Ports and Adapters**, was proposed by Alistair Cockburn in 2005. Its main goal is to create applications that are independent of their external infrastructure.
+Hexagonal Architecture, also known as **Ports and Adapters**, was proposed by Alistair Cockburn in 2005. Its primary goal is to create applications that are independent of their external infrastructure.
 
-Imagine a hexagon: at the center is the **pure business logic** (the domain). Each side of the hexagon represents a **port** — an interface that defines a contract. **Adapters** connect to these ports to communicate with the outside world.
+Picture a hexagon: at the center sits the **pure business logic** (the domain). Each side of the hexagon represents a **port** — an interface that defines a contract. **Adapters** plug into these ports to communicate with the outside world.
+
+## The Problem It Solves
+
+In traditional layered architecture, the domain often depends on infrastructure: your business logic directly imports the database connection, the HTTP framework, or the filesystem. This creates coupling that results in:
+
+- Slow tests (they need a real database)
+- Changing a technology meaning rewriting everything
+- Difficulty understanding what the code does without reading the infrastructure
+
+Hexagonal solves this by **inverting dependencies**.
 
 ## The Dependency Rule
 
@@ -48,113 +211,251 @@ The fundamental rule is simple but powerful:
 
 > **The domain NEVER depends on infrastructure. Infrastructure depends on the domain.**
 
+This rule applies to every import, every file, every design decision. If you find an `import` from React, Express, or PostgreSQL in your domain, you broke the rule.
+
 ```typescript
-// ❌ BAD: Domain depends on infrastructure
+// ❌ WRONG: Domain depends on infrastructure
 class UserService {
   private db = new PostgreSQL(); // direct dependency
 }
 
-// ✅ GOOD: Domain defines the port
+// ✅ RIGHT: Domain defines the port
 interface UserRepository {
   save(user: User): Promise<void>;
 }
 
 class UserService {
-  constructor(private repo: UserRepository) {} // depends on abstraction
+  constructor(private repo: UserRepository) {} // depends on the abstraction
 }
 ```
 
 ## Why Hexagonal?
 
-### Key Benefits:
+### Benefit 1: Extreme Testability
 
-- **Testability**: The domain is tested without a database, without HTTP, without anything external
-- **Flexibility**: Switching from PostgreSQL to MongoDB only requires a new adapter
-- **Maintainability**: Each piece has a clear responsibility
-- **Framework independence**: Your business logic doesn't know if you use Express, NestJS, or Next.js
+The domain is tested **without a database, without HTTP, without anything external**. You use in-memory repositories (fakes) that implement the same ports.
+
+```typescript
+// Test with an in-memory repository
+const repo = new InMemoryUserRepository();
+const service = new UserService(repo);
+const user = await service.createUser("test@email.com");
+expect(user.email).toBe("test@email.com");
+// No need for a running PostgreSQL instance
+```
+
+### Benefit 2: Infinite Flexibility
+
+Switching from PostgreSQL to MongoDB only requires **a new adapter**:
+
+```typescript
+// The domain doesn't change — you just write a new adapter
+class MongoUserRepository implements UserRepository {
+  async save(user: User): Promise<void> {
+    await this.collection.insertOne(user);
+  }
+}
+```
+
+### Benefit 3: Framework Independence
+
+Your business logic doesn't know whether you're using Express, NestJS, or Next.js. If you want to migrate from REST to GraphQL tomorrow, you only change the input adapter — the domain stays intact.
 
 ## Core Components
 
-### 1. Domain (Core)
+### 1. The Domain (Core)
 
-Contains **entities**, **value objects**, and **business rules**. It's pure TypeScript code, with no framework imports.
-
-### 2. Ports
-
-These are **interfaces** that define contracts. There are two types:
-- **Input ports (primary/driving)**: How the domain is invoked (use cases)
-- **Output ports (secondary/driven)**: How the domain invokes the outside (repositories)
-
-### 3. Adapters
-
-Concrete implementations of ports. Examples:
-- A `RESTController` adapts HTTP to the domain
-- A `PostgresUserRepository` adapts the domain to PostgreSQL
-- An `InMemoryRepository` adapts the domain to memory (for tests)
-
-## Practical Example
-
-Let's see how it looks in real code:
+Contains **entities**, **value objects**, and **business rules**. It is pure TypeScript code:
 
 ```typescript
-// DOMAIN - core/task/domain/Task.ts
+// core/task/domain/Task.ts
 export class Task {
   constructor(
     public readonly id: string,
     public title: string,
     public completed: boolean,
+    public readonly createdAt: Date,
   ) {}
 
   complete(): void {
+    if (this.completed) throw new Error("Task already completed");
     this.completed = true;
   }
-}
 
-// OUTPUT PORT - core/task/application/ports/out/TaskRepository.ts
-export interface TaskRepository {
+  rename(newTitle: string): void {
+    if (!newTitle.trim()) throw new Error("Title cannot be empty");
+    this.title = newTitle;
+  }
+}
+```
+
+Notice that `Task` has **behavior** (methods `complete()` and `rename()`), it's not a simple DTO. Business rules live here.
+
+### 2. Ports
+
+These are **interfaces** that define contracts. There are two types:
+
+**Input ports (primary/driving)**: How the domain is invoked from the outside.
+
+```typescript
+interface CreateTaskPort {
+  execute(command: { title: string }): Promise<Task>;
+}
+```
+
+**Output ports (secondary/driven)**: How the domain invokes external services.
+
+```typescript
+interface TaskRepository {
   save(task: Task): Promise<void>;
   findById(id: string): Promise<Task | null>;
   findAll(): Promise<Task[]>;
 }
+```
 
-// APPLICATION SERVICE - core/task/application/services/CreateTaskService.ts
-export class CreateTaskService {
+### 3. Adapters
+
+Concrete implementations of the ports:
+
+| Type | Example | Implements |
+|------|---------|------------|
+| Input | `TaskController` (REST) | `CreateTaskPort` |
+| Input | `TaskGraphQLResolver` | `CreateTaskPort` |
+| Output | `PostgresTaskRepo` | `TaskRepository` |
+| Output | `InMemoryTaskRepo` | `TaskRepository` |
+
+### 4. Composition Root (Manual DI Container)
+
+This is where you **wire** ports to adapters. In a single place in the code:
+
+```typescript
+// infrastructure/web/lib/di.ts
+const taskRepo = new PostgresTaskRepo(connectionString);
+const createTaskService = new CreateTaskService(taskRepo);
+const taskController = new TaskController(createTaskService);
+```
+
+## Complete Practical Example
+
+Let's walk through the full flow with real code:
+
+```typescript
+// 1. DOMAIN: Pure entity
+class Task {
+  constructor(
+    public readonly id: string,
+    public title: string,
+    public completed: boolean,
+  ) {}
+  complete(): void { this.completed = true; }
+}
+
+// 2. OUTPUT PORT: Interface
+interface TaskRepository {
+  save(task: Task): Promise<void>;
+  findById(id: string): Promise<Task | null>;
+}
+
+// 3. INPUT PORT: Use case
+interface CreateTaskPort {
+  execute(command: { title: string }): Promise<Task>;
+}
+
+// 4. SERVICE: Implements the input port
+class CreateTaskService implements CreateTaskPort {
   constructor(private readonly taskRepo: TaskRepository) {}
-
-  async execute(title: string): Promise<Task> {
-    const task = new Task(crypto.randomUUID(), title, false);
+  async execute(command: { title: string }): Promise<Task> {
+    const task = new Task(crypto.randomUUID(), command.title, false);
     await this.taskRepo.save(task);
     return task;
   }
 }
 
-// ADAPTER - infrastructure/api/CreateTaskController.ts
-export class CreateTaskController {
-  constructor(private readonly service: CreateTaskService) {}
-
-  async handle(req: Request, res: Response): Promise<void> {
-    const { title } = req.body;
-    const task = await this.service.execute(title);
-    res.status(201).json(task);
+// 5. INPUT ADAPTER: Converts HTTP to domain
+class CreateTaskController {
+  constructor(private readonly service: CreateTaskPort) {}
+  async handle(req: Request): Promise<Response> {
+    const { title } = await req.json();
+    const task = await this.service.execute({ title });
+    return Response.json(task, { status: 201 });
   }
 }
 ```
 
-## Request Flow
+## The Request Flow
 
-1. **Client** → HTTP Request
-2. **Input Adapter** (Controller) → Converts HTTP to domain call
-3. **Input Port** (Use Case) → Executes logic
-4. **Domain** → Applies business rules
-5. **Output Port** (Repository) → Persists data
-6. **Output Adapter** (DB) → Executes the real operation
+1. **Client** → HTTP Request to the `/tasks` endpoint
+2. **Input adapter** (Controller) → Extracts data from the body, calls the input port
+3. **Input port** (Use case) → Orchestrates the operation
+4. **Domain** (Task) → Applies business rules (validations)
+5. **Output port** (TaskRepository) → Defines what to persist
+6. **Output adapter** (Postgres) → Executes the actual INSERT
 
-## Common Mistakes
+Each layer only knows the interface of the layer next to it, never the concrete implementation.
 
-- **Putting business logic in controllers**: The controller should only translate HTTP to domain
-- **Domain knows the database**: If your entity has a `save()` method, you broke the rule
-- **Too many ports**: Not everything needs a port. Start simple and abstract when it hurts
+## Common Mistakes When Starting Out
 
-## Summary
+### 1. Business logic in controllers
 
-Hexagonal Architecture isn't magic — it's **discipline**. Separating domain from infrastructure pays huge dividends in maintainability and testability. In the next lessons we'll build on these foundations.
+```typescript
+// ❌ WRONG: Validation in the controller
+async handle(req: Request) {
+  const { title } = await req.json();
+  if (!title) throw new Error("Title required"); // this belongs in the domain
+}
+```
+
+### 2. Anemic entities (only data, no behavior)
+
+```typescript
+// ❌ WRONG: Entity with no behavior
+interface TaskDTO {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+// ✅ RIGHT: Entity with behavior
+class Task {
+  complete(): void { /* business rules */ }
+  rename(title: string): void { /* validation */ }
+}
+```
+
+### 3. Domain knows about the database
+
+```typescript
+// ❌ WRONG: Entity persists itself
+class Task {
+  async save(): Promise<void> {
+    await db.query("INSERT INTO tasks ..."); // NEVER
+  }
+}
+```
+
+### 4. Too many ports too early
+
+You don't need a port for every operation. Start with a simple `TaskRepository`. Abstract only when the coupling hurts.
+
+## When to Use Hexagonal Architecture
+
+| Situation | Hexagonal? |
+|-----------|-------------|
+| Simple 5-endpoint CRUD | Possibly overkill |
+| System with complex business rules | ✅ Absolutely |
+| Multiple input sources (REST + GraphQL + CLI) | ✅ Ideal |
+| High testing needs | ✅ Best choice |
+| Startup with a fast MVP | Start simple, refactor later |
+| Small microservice | Depends on domain complexity |
+
+## Executive Summary
+
+| Concept | Definition |
+|----------|-----------|
+| Domain | Pure business logic. Zero external dependencies |
+| Port | TypeScript interface. Defines a contract |
+| Adapter | Concrete implementation of a port |
+| Composition Root | Single place where ports and adapters are wired together |
+| Dependency Rule | Domain → never depends on infrastructure |
+
+Hexagonal Architecture isn't magic — it's **dependency discipline**. Separating the domain from infrastructure pays enormous dividends in maintainability and testability. In the next lessons we will build upon these fundamentals.

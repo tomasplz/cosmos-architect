@@ -1,8 +1,17 @@
 # Cosmos Architect
 
-Interactive platform to learn software architecture through a cosmic journey. Each architecture is a solar system, each lesson is a planet ready to be explored.
+Interactive platform to learn software architecture through a cosmic journey. Each **galaxy** is a knowledge area, each **solar system** is an architecture, each **planet** is a lesson waiting to be explored.
 
-Built with **hexagonal architecture** (ports & adapters) — the app itself is a living example to learn from.
+Built with **hexagonal architecture (ports & adapters)** — the app itself is a living example to learn from.
+
+## Routes
+
+| Route | What you see |
+|---|---|
+| `/` | Home dashboard with galaxy overview |
+| `/galaxy` | All knowledge galaxies (Architecture, Technologies, Languages) |
+| `/galaxy/architecture` | Solar systems inside the Architecture galaxy |
+| `/lessons/{slug}` | Individual lesson (planet) |
 
 ## Getting Started
 
@@ -36,8 +45,8 @@ src/
 │       ├── application/     # Ports (interfaces) + Services (use cases)
 │       └── infrastructure/  # InMemory repos, localStorage adapter, MDX loader
 ├── infrastructure/web/      # Next.js adapter (React components, hooks, DI)
-├── app/                     # Next.js App Router pages
-├── content/                 # MDX lessons (es/en)
+├── app/[locale]/            # Next.js App Router pages
+├── content/architecture/    # MDX lessons (es/en)
 ├── data/                    # Learning paths, astronomy data
 └── messages/                # i18n translations
 ```
@@ -59,9 +68,9 @@ Designed for Dokploy + Traefik auto-deploy. See `.env.example` for environment v
 
 | Iteration | Name | Focus |
 |-----------|------|-------|
-| 1 | Big Bang | Core hex arch, 3 basic lessons, space theme |
-| 2 | Nebula | 3D planets (R3F), Sandpack, Clean Arch module |
-| 3 | Constellation | Onion Arch, DDD, IndexedDB |
+| 1 | Big Bang | Core hex arch, 3 basic lessons, space theme, i18n, tests |
+| 2 | Nebula | 3D planets (R3F), Sandpack, Clean Architecture + Testing modules |
+| 3 | Constellation | Onion Architecture, DDD, IndexedDB |
 | 4 | Supernova | CQRS, Event-Driven, Migration patterns |
 | 5 | Cosmos | Microservices, Auth, production polish |
 

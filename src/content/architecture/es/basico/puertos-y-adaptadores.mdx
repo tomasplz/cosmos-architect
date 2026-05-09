@@ -5,7 +5,7 @@ title_es: "Puertos y Adaptadores en Profundidad"
 level: "basic"
 module: "hexagonal-fundamentals"
 order: 3
-duration_minutes: 35
+duration_minutes: 40
 celestial_body:
   name: "Io"
   type: "moon"
@@ -20,16 +20,172 @@ celestial_body:
 prerequisites:
   - "hexagonal-intro"
   - "solid-principles"
-tags: ["ports", "adapters", "implementation", "typescript"]
+tags: ["ports", "adapters", "implementation", "typescript", "di"]
 interactive_elements:
   - type: "quiz"
     title_es: "Quiz: Puertos y Adaptadores"
     title_en: "Quiz: Ports and Adapters"
-    questions: 3
-  - type: "code_sandbox"
-    title_es: "Sandbox: Implementando un Puerto"
-    title_en: "Sandbox: Implementing a Port"
-    language: "typescript"
+  - type: "exercise"
+    title_es: "Ejercicio: Diseña tu Propio Puerto"
+    title_en: "Exercise: Design Your Own Port"
+    description_es: "Diseñá e implementá un puerto de salida para un servicio de notificaciones con 2 adaptadores diferentes."
+    description_en: "Design and implement an output port for a notification service with 2 different adapters."
+    hints:
+      - "El puerto es una interfaz TypeScript pura: NotificationPort { sendWelcomeEmail(to, name): Promise<void> }."
+      - "Primer adaptador: ConsoleNotificationAdapter. Implementa NotificationPort y hace console.log del mensaje."
+      - "Segundo adaptador: InMemoryNotificationAdapter. Implementa NotificationPort y guarda los mensajes en un array (para tests)."
+      - "Creá un archivo de test que verifique que ambos adaptadores devuelven lo mismo dada la misma entrada. Si no podés intercambiarlos, rompiste LSP."
+quiz_questions:
+  - id: "p-q1"
+    question_es: "¿Qué es exactamente un puerto en arquitectura hexagonal?"
+    question_en: "What exactly is a port in hexagonal architecture?"
+    options:
+      - es: "Un número de red TCP"
+        en: "A TCP network port number"
+      - es: "Una interfaz TypeScript que define un contrato sin implementación"
+        en: "A TypeScript interface defining a contract without implementation"
+      - es: "Un endpoint de API REST"
+        en: "A REST API endpoint"
+      - es: "Una clase abstracta con métodos implementados"
+        en: "An abstract class with implemented methods"
+    correctIndex: 1
+    explanation_es: "Un puerto es una interfaz pura — define QUÉ se puede hacer, pero no CÓMO."
+    explanation_en: "A port is a pure interface — it defines WHAT can be done, but not HOW."
+  - id: "p-q2"
+    question_es: "¿Cuál es la diferencia entre un puerto de entrada y uno de salida?"
+    question_en: "What's the difference between an input port and an output port?"
+    options:
+      - es: "No hay diferencia, son lo mismo"
+        en: "There is no difference, they are the same"
+      - es: "Entrada: cómo se invoca al dominio. Salida: cómo el dominio invoca al exterior"
+        en: "Input: how the domain is invoked. Output: how the domain invokes the outside"
+      - es: "Entrada: HTTP. Salida: base de datos"
+        en: "Input: HTTP only. Output: database only"
+      - es: "Los puertos de entrada son más rápidos"
+        en: "Input ports are faster"
+    correctIndex: 1
+    explanation_es: "Los puertos de entrada (driving) definen casos de uso. Los de salida (driven) definen repositorios y servicios externos."
+    explanation_en: "Input (driving) ports define use cases. Output (driven) ports define repositories and external services."
+  - id: "p-q3"
+    question_es: "¿Qué es el Composition Root?"
+    question_en: "What is the Composition Root?"
+    options:
+      - es: "El archivo package.json"
+        en: "The package.json file"
+      - es: "El lugar único donde se conectan puertos con adaptadores (inyección de dependencias)"
+        en: "The single place where ports are connected to adapters (dependency injection)"
+      - es: "La carpeta raíz del proyecto"
+        en: "The project root folder"
+      - es: "Un patrón de diseño para CSS"
+        en: "A CSS design pattern"
+    correctIndex: 1
+    explanation_es: "El Composition Root (ej. src/infrastructure/web/lib/di.ts) es donde creás las instancias concretas y las pasás a los servicios."
+    explanation_en: "The Composition Root (e.g., src/infrastructure/web/lib/di.ts) is where you create concrete instances and pass them to services."
+  - id: "p-q4"
+    question_es: "¿El dominio puede conocer la existencia de localStorage?"
+    question_en: "Can the domain know about localStorage's existence?"
+    options:
+      - es: "Sí, si es el único storage disponible"
+        en: "Yes, if it's the only available storage"
+      - es: "No, el dominio solo conoce la interfaz del puerto"
+        en: "No, the domain only knows the port interface"
+      - es: "Solo en el navegador"
+        en: "Only in the browser"
+      - es: "Sí, pero solo en desarrollo"
+        en: "Yes, but only in development"
+    correctIndex: 1
+    explanation_es: "El dominio no conoce localStorage, IndexedDB ni Supabase. Solo conoce la interfaz ProgressRepositoryPort."
+    explanation_en: "The domain doesn't know localStorage, IndexedDB, or Supabase. It only knows the ProgressRepositoryPort interface."
+  - id: "p-q5"
+    question_es: "¿Cuántos adaptadores puede tener un mismo puerto?"
+    question_en: "How many adapters can a single port have?"
+    options:
+      - es: "Solo uno"
+        en: "Only one"
+      - es: "Múltiples — ese es el punto de la arquitectura"
+        en: "Multiple — that's the point of the architecture"
+      - es: "Máximo 2"
+        en: "Maximum of 2"
+      - es: "Depende del lenguaje"
+        en: "Depends on the language"
+    correctIndex: 1
+    explanation_es: "Un puerto puede tener infinitos adaptadores: InMemory para tests, Postgres para prod, localStorage para el browser, todos implementando la misma interfaz."
+    explanation_en: "A port can have infinite adapters: InMemory for tests, Postgres for prod, localStorage for the browser, all implementing the same interface."
+  - id: "p-q6"
+    question_es: "¿Dónde debería vivir el archivo de Composition Root?"
+    question_en: "Where should the Composition Root file live?"
+    options:
+      - es: "En el core/domain"
+        en: "In core/domain"
+      - es: "En infrastructure/ — es el único lugar que conoce tanto el dominio como los adaptadores concretos"
+        en: "In infrastructure/ — it's the only place that knows both the domain and concrete adapters"
+      - es: "En node_modules"
+        en: "In node_modules"
+      - es: "En cada archivo por separado"
+        en: "In each file separately"
+    correctIndex: 1
+    explanation_es: "El Composition Root vive en infrastructure/ porque necesita conocer tanto las interfaces del dominio como las implementaciones concretas."
+    explanation_en: "The Composition Root lives in infrastructure/ because it needs to know both domain interfaces and concrete implementations."
+  - id: "p-q7"
+    question_es: "¿Es válido tener un puerto sin ningún adaptador?"
+    question_en: "Is it valid to have a port without any adapter?"
+    options:
+      - es: "No, TypeScript no lo permite"
+        en: "No, TypeScript doesn't allow it"
+      - es: "Sí, es solo una interfaz — pero no servirá de nada hasta que tenga un adaptador"
+        en: "Yes, it's just an interface — but it won't do anything until it has an adapter"
+      - es: "Solo en desarrollo"
+        en: "Only in development"
+      - es: "No, el compilador lanza error"
+        en: "No, the compiler throws an error"
+    correctIndex: 1
+    explanation_es: "Un puerto es una interfaz vacía hasta que alguien la implementa. Es como definir un enchufe sin tener un aparato que conectarse."
+    explanation_en: "A port is an empty interface until someone implements it. It's like defining a power outlet without having a device to plug in."
+  - id: "p-q8"
+    question_es: "¿Qué problema resuelve el patrón de 'múltiples adaptadores'?"
+    question_en: "What problem does the 'multiple adapters' pattern solve?"
+    options:
+      - es: "Problemas de rendimiento"
+        en: "Performance problems"
+      - es: "Testear con datos falsos en desarrollo y datos reales en producción sin cambiar el código del dominio"
+        en: "Testing with fake data in dev and real data in prod without changing domain code"
+      - es: "Problemas de seguridad"
+        en: "Security problems"
+      - es: "Problemas de UI"
+        en: "UI problems"
+    correctIndex: 1
+    explanation_es: "El adaptador InMemory para tests, el LocalStorage para el browser, y el futuro Supabase para producción — todos implementan el mismo puerto."
+    explanation_en: "The InMemory adapter for tests, LocalStorage for the browser, and future Supabase for production — all implement the same port."
+  - id: "p-q9"
+    question_es: "¿Es correcto que un adaptador llame a otro adaptador?"
+    question_en: "Is it correct for an adapter to call another adapter?"
+    options:
+      - es: "Sí, es el flujo normal"
+        en: "Yes, it's the normal flow"
+      - es: "No, los adaptadores solo deben ser llamados por los servicios de aplicación a través de puertos"
+        en: "No, adapters should only be called by application services through ports"
+      - es: "Solo si son del mismo tipo"
+        en: "Only if they are the same type"
+      - es: "Depende del caso de uso"
+        en: "Depends on the use case"
+    correctIndex: 1
+    explanation_es: "Los adaptadores no se llaman entre sí. El flujo siempre es: Controlador → Puerto Entrada → Servicio → Puerto Salida → Adaptador."
+    explanation_en: "Adapters don't call each other. The flow is always: Controller → Input Port → Service → Output Port → Adapter."
+  - id: "p-q10"
+    question_es: "¿Cuál es el anti-patrón más común con puertos?"
+    question_en: "What is the most common anti-pattern with ports?"
+    options:
+      - es: "Usar TypeScript"
+        en: "Using TypeScript"
+      - es: "Crear puertos para absolutamente todo (sobre-ingeniería)"
+        en: "Creating ports for absolutely everything (over-engineering)"
+      - es: "No escribir tests"
+        en: "Not writing tests"
+      - es: "Usar clases en vez de funciones"
+        en: "Using classes instead of functions"
+    correctIndex: 1
+    explanation_es: "YAGNI (You Ain't Gonna Need It): no crees un puerto hasta que realmente necesites la abstracción. Empezá simple, abstraé cuando duela."
+    explanation_en: "YAGNI (You Ain't Gonna Need It): don't create a port until you really need the abstraction. Start simple, abstract when it hurts."
 achievement: "port-engineer"
 ---
 
@@ -37,33 +193,43 @@ achievement: "port-engineer"
 
 ## Anatomía de un Puerto
 
-Un puerto es una **interfaz TypeScript** que define un contrato. No contiene implementación — solo declara qué operaciones están disponibles.
+Un puerto es una **interfaz TypeScript** que define un contrato. No contiene implementación — solo declara qué operaciones están disponibles, qué parámetros reciben y qué retornan.
 
 ```typescript
-// Puerto de entrada (primario)
+// Puerto de entrada (primario) — Define un caso de uso
 interface CreateUserPort {
   execute(command: CreateUserCommand): Promise<User>;
 }
 
-// Puerto de salida (secundario)
+// Puerto de salida (secundario) — Define cómo persistir
 interface UserRepositoryPort {
   save(user: User): Promise<void>;
   findByEmail(email: string): Promise<User | null>;
 }
 ```
 
+Lo fundamental: **el puerto no dice nada sobre la tecnología**. No sabés si `save()` usa PostgreSQL, MongoDB, localStorage o un archivo de texto. Solo sabés que recibe un `User` y devuelve una `Promise<void>`.
+
 ## Puertos de Entrada vs Puertos de Salida
 
 ### Puertos de Entrada (Driving Side)
 
-Definen **cómo el mundo exterior invoca al dominio**. Son tus casos de uso.
+Definen **cómo el mundo exterior invoca al dominio**. Son tus casos de uso. También se llaman "puertos primarios".
 
 ```typescript
 // core/learning/application/ports/in/CompleteLessonPort.ts
+
 interface CompleteLessonCommand {
   userId: string;
   lessonId: string;
   quizScore?: number;
+}
+
+interface CompleteLessonResult {
+  progressId: string;
+  lessonId: string;
+  completed: boolean;
+  newAchievements: string[];
 }
 
 interface CompleteLessonPort {
@@ -71,50 +237,84 @@ interface CompleteLessonPort {
 }
 ```
 
+**Características de un buen puerto de entrada:**
+- Un solo método `execute()` (Command Pattern)
+- Recibe un DTO de entrada (command/query)
+- Retorna un DTO de salida (result)
+- Nombre descriptivo: `CompleteLesson`, `CreateTask`, `GetUser`
+
 ### Puertos de Salida (Driven Side)
 
-Definen **cómo el dominio invoca al mundo exterior**. Son tus repositorios, servicios externos, etc.
+Definen **cómo el dominio invoca al mundo exterior**. Son tus repositorios, servicios de email, sistemas de pago. También se llaman "puertos secundarios".
 
 ```typescript
 // core/learning/application/ports/out/ProgressRepositoryPort.ts
+
 interface ProgressRepositoryPort {
   save(progress: Progress): Promise<void>;
   getByUser(userId: string): Promise<Progress[]>;
+  getByUserAndLesson(userId: string, lessonId: string): Promise<Progress | null>;
   getCompletedLessonIds(userId: string): Promise<Set<string>>;
 }
 ```
 
+**Características de un buen puerto de salida:**
+- Múltiples métodos enfocados (ISP)
+- Nombres que describen QUÉ hacen, no CÓMO
+- Tipos de retorno que usan entidades del dominio
+- No devuelven tipos de infraestructura (nada de `PoolClient`, `Collection`, etc.)
+
 ## El Servicio de Aplicación (Orquestador)
 
-El servicio implementa un puerto de entrada y usa puertos de salida:
+El servicio implementa un puerto de entrada y **orquesta** puertos de salida. Es el pegamento entre el dominio y la infraestructura:
 
 ```typescript
 class CompleteLessonService implements CompleteLessonPort {
   constructor(
-    private readonly progressRepo: ProgressRepositoryPort,  // puerto de salida
-    private readonly achievementRepo: AchievementRepositoryPort, // puerto de salida
+    private readonly progressRepo: ProgressRepositoryPort,
+    private readonly achievementRepo: AchievementRepositoryPort,
   ) {}
 
   async execute(command: CompleteLessonCommand): Promise<CompleteLessonResult> {
-    // 1. Obtener progreso existente
+    // 1. Obtener datos (puerto de salida)
     const existing = await this.progressRepo.getByUserAndLesson(
       command.userId,
       command.lessonId,
     );
 
-    // 2. Aplicar lógica de dominio
+    // 2. Lógica de dominio (entidad)
     const progress = existing
       ? existing.complete(command.quizScore)
-      : Progress.create({ userId: command.userId, lessonId: command.lessonId, completed: true });
+      : Progress.create({
+          userId: command.userId,
+          lessonId: command.lessonId,
+          completed: true,
+          quizScore: command.quizScore,
+        });
 
-    // 3. Persistir
+    // 3. Persistir (puerto de salida)
     await this.progressRepo.save(progress);
 
-    // 4. Verificar logros desbloqueados
+    // 4. Verificar logros (puerto de salida)
     const completedIds = await this.progressRepo.getCompletedLessonIds(command.userId);
-    // ... lógica de logros
+    const allAchievements = await this.achievementRepo.getAll();
+    const unlockedIds = await this.achievementRepo.getUnlockedIds(command.userId);
+    const newAchievements: string[] = [];
 
-    return { progressId: progress.id, lessonId: command.lessonId, completed: true, newAchievements: [] };
+    for (const achievement of allAchievements) {
+      if (!unlockedIds.has(achievement.id) && achievement.isUnlocked(completedIds)) {
+        await this.achievementRepo.unlock(command.userId, achievement.id);
+        newAchievements.push(achievement.id);
+      }
+    }
+
+    // 5. Retornar resultado (DTO)
+    return {
+      progressId: progress.id,
+      lessonId: command.lessonId,
+      completed: true,
+      newAchievements,
+    };
   }
 }
 ```
@@ -123,7 +323,7 @@ class CompleteLessonService implements CompleteLessonPort {
 
 ## Adaptadores: La Implementación Real
 
-### En Memoria (para tests)
+### Adaptador en Memoria (Tests)
 
 ```typescript
 class InMemoryProgressRepository implements ProgressRepositoryPort {
@@ -133,15 +333,22 @@ class InMemoryProgressRepository implements ProgressRepositoryPort {
     this.progresses.set(progress.id, progress);
   }
 
+  async getByUser(userId: string): Promise<Progress[]> {
+    return Array.from(this.progresses.values())
+      .filter((p) => p.userId === userId);
+  }
+
   async getCompletedLessonIds(userId: string): Promise<Set<string>> {
-    const userProgresses = Array.from(this.progresses.values())
-      .filter(p => p.userId === userId && p.isCompleted);
-    return new Set(userProgresses.map(p => p.lessonId));
+    return new Set(
+      Array.from(this.progresses.values())
+        .filter((p) => p.userId === userId && p.isCompleted)
+        .map((p) => p.lessonId),
+    );
   }
 }
 ```
 
-### localStorage (para el navegador)
+### Adaptador localStorage (Browser)
 
 ```typescript
 class LocalStorageProgressAdapter implements ProgressRepositoryPort {
@@ -150,26 +357,37 @@ class LocalStorageProgressAdapter implements ProgressRepositoryPort {
   async save(progress: Progress): Promise<void> {
     const all = this.loadAll();
     all.set(progress.id, progress);
-    localStorage.setItem(this.KEY, JSON.stringify([...all.values()]));
+    this.persist(all);
   }
 
   private loadAll(): Map<string, Progress> {
+    if (typeof window === "undefined") return new Map();
     const raw = localStorage.getItem(this.KEY);
-    // ... deserialización
+    // deserializar...
+  }
+
+  private persist(data: Map<string, Progress>): void {
+    localStorage.setItem(this.KEY, JSON.stringify([...data.values()]));
   }
 }
 ```
 
 ## Composition Root (DI Manual)
 
-El composition root es donde conectas puertos con adaptadores:
+El Composition Root es donde **conectás puertos con adaptadores**. Es el ÚNICO lugar que conoce las implementaciones concretas:
 
 ```typescript
 // infrastructure/web/lib/di.ts
+
 function getProgressRepo(): ProgressRepositoryPort {
+  // En el browser usamos localStorage; en el servidor, memoria
   return typeof window !== "undefined"
     ? new LocalStorageProgressAdapter()
     : new InMemoryProgressRepository();
+}
+
+function getAchievementRepo(): AchievementRepositoryPort {
+  return new InMemoryAchievementRepository(); // migrar a Supabase después
 }
 
 export function getCompleteLessonService(): CompleteLessonPort {
@@ -180,85 +398,153 @@ export function getCompleteLessonService(): CompleteLessonPort {
 }
 ```
 
+**Regla de oro**: Si necesitás cambiar de localStorage a IndexedDB, solo tocás `di.ts`. El dominio y los servicios no se enteran.
+
 ## Estructura de Carpetas Recomendada
 
 ```
 src/
-├── core/                           # Dominio (sin deps externas)
-│   └── learning/
-│       ├── domain/                 # Entidades, value objects
-│       ├── application/
-│       │   ├── ports/in/          # Puertos de entrada
-│       │   ├── ports/out/         # Puertos de salida
-│       │   └── services/          # Implementaciones de puertos de entrada
-│       └── infrastructure/        # Implementaciones de puertos de salida
-│           ├── persistence/       # Adaptadores de persistencia
-│           └── content/           # Adaptadores de contenido
-└── infrastructure/
-    └── web/                       # Adaptador web (Next.js)
+├── core/learning/
+│   ├── domain/                        # Entidades y value objects
+│   │   └── entities/Lesson.ts
+│   ├── application/
+│   │   ├── ports/
+│   │   │   ├── in/CompleteLessonPort.ts       # Puerto de entrada
+│   │   │   └── out/ProgressRepositoryPort.ts  # Puerto de salida
+│   │   └── services/CompleteLessonService.ts  # Orquestador
+│   └── infrastructure/
+│       └── persistence/
+│           ├── InMemoryProgressRepository.ts   # Adaptador tests
+│           └── LocalStorageProgressAdapter.ts  # Adaptador browser
+└── infrastructure/web/lib/
+    └── di.ts                                   # Composition Root
 ```
 
 ## Flujo Completo de Datos
 
 ```
-[Usuario] → [Navegador] → [Next.js Page]
-                │
-                ▼
-    [Composition Root (di.ts)]
-         │              │
-         ▼              ▼
-[CompleteLessonService] ← [LessonRepository (puerto)]
-         │
-         ├──→ [ProgressRepo (puerto)] → [LocalStorageAdapter]
-         └──→ [AchievementRepo (puerto)] → [InMemoryAdapter]
+[Navegador] → [Next.js Page] → [Composition Root (di.ts)]
+                                      │
+                    ┌─────────────────┼──────────────────┐
+                    ▼                 ▼                  ▼
+          [CompleteLessonService]  [LessonRepo]   [ProgressRepo]
+                    │                                   │
+                    ├──→ progressRepo.save(progress) ───┤
+                    │                                   │
+                    └──→ achievementRepo.getAll() ──────┘
 ```
 
 ## Anti-patrones a Evitar
 
-1. **El dominio importa de React/Next.js** — NUNCA
-2. **El puerto tiene lógica** — Los puertos son solo interfaces
-3. **Un adaptador gigante** — Cada adaptador implementa UN puerto
-4. **Inyección mágica** — El DI debe ser explícito y visible
-5. **Puertos para todo** — No abstraigas lo que no cambia (YAGNI)
-
-## Ejercicio: Diseña Tu Propio Puerto
-
-Crea un puerto de salida para un servicio de notificaciones:
+### 1. El dominio importa de React/Next.js
 
 ```typescript
-// 1. Define la interfaz (puerto de salida)
-interface NotificationPort {
-  sendEmail(to: string, subject: string, body: string): Promise<void>;
+// ❌ JAMÁS
+import { useState } from "react"; // en core/
+import { NextApiRequest } from "next"; // en core/
+```
+
+### 2. El puerto tiene lógica
+
+```typescript
+// ❌ MAL: Puerto con implementación
+interface TaskRepository {
+  save(task: Task): Promise<void> {
+    // Esto NO va acá
+    return db.query("INSERT INTO tasks...");
+  }
+}
+```
+
+### 3. Adaptador gigante que hace de todo
+
+```typescript
+// ❌ MAL: Un adaptador para gobernarlos a todos
+class MegaAdapter implements UserRepo, TaskRepo, EmailPort, PaymentPort {
+  // 47 métodos, 8 dependencias, inmantenible
+}
+```
+
+### 4. Puertos para todo (sobre-ingeniería)
+
+```typescript
+// ❌ ¿Realmente necesitás esto?
+interface StringFormatterPort {
+  format(value: string): string;
 }
 
-// 2. Crea el servicio que lo usa (puerto de entrada)
+class UpperCaseFormatter implements StringFormatterPort {
+  format(value: string): string {
+    return value.toUpperCase(); // Overkill total
+  }
+}
+```
+
+## Ejercicio Práctico: Diseñá Tu Propio Puerto
+
+Creá un puerto de salida para un servicio de notificaciones con 2 adaptadores:
+
+```typescript
+// 1. Puerto de salida (interfaz)
+interface NotificationPort {
+  sendWelcomeEmail(to: string, name: string): Promise<void>;
+  sendAchievementUnlocked(to: string, achievement: string): Promise<void>;
+}
+
+// 2. Servicio que usa el puerto (orquestador)
 class WelcomeService {
   constructor(private notifier: NotificationPort) {}
 
-  async execute(email: string): Promise<void> {
-    await this.notifier.sendEmail(
-      email,
-      "Bienvenido a Cosmos Architect",
-      "¡Gracias por unirte a la exploración de arquitecturas!"
-    );
+  async execute(email: string, name: string): Promise<void> {
+    await this.notifier.sendWelcomeEmail(email, name);
   }
 }
 
-// 3. Implementa dos adaptadores diferentes
+// 3. Adaptador para desarrollo (consola)
 class ConsoleNotificationAdapter implements NotificationPort {
-  async sendEmail(to: string, subject: string, body: string): Promise<void> {
-    console.log(`[EMAIL] To: ${to}, Subject: ${subject}`);
+  async sendWelcomeEmail(to: string, name: string): Promise<void> {
+    console.log(`[DEV] Welcome email to ${name} <${to}>`);
+  }
+
+  async sendAchievementUnlocked(to: string, achievement: string): Promise<void> {
+    console.log(`[DEV] Achievement "${achievement}" unlocked for ${to}`);
   }
 }
 
-// Futuro: class SendGridAdapter implements NotificationPort { ... }
+// 4. Adaptador para producción (SendGrid)
+class SendGridNotificationAdapter implements NotificationPort {
+  constructor(private apiKey: string) {}
+
+  async sendWelcomeEmail(to: string, name: string): Promise<void> {
+    await sendgrid.send({
+      to,
+      templateId: "welcome-template",
+      dynamicData: { name },
+    });
+  }
+
+  async sendAchievementUnlocked(to: string, achievement: string): Promise<void> {
+    await sendgrid.send({
+      to,
+      templateId: "achievement-template",
+      dynamicData: { achievement },
+    });
+  }
+}
 ```
 
 ## Resumen
 
-Los puertos y adaptadores son la esencia de la arquitectura hexagonal. Dominarlos significa:
+| Concepto | Definición | Archivo típico |
+|----------|-----------|----------------|
+| Puerto de entrada | Caso de uso (interfaz) | `ports/in/CompleteLessonPort.ts` |
+| Puerto de salida | Repositorio o servicio externo (interfaz) | `ports/out/ProgressRepositoryPort.ts` |
+| Servicio | Orquestador que implementa un puerto de entrada | `services/CompleteLessonService.ts` |
+| Adaptador | Implementación concreta de un puerto | `persistence/LocalStorageProgressAdapter.ts` |
+| Composition Root | Donde se conecta todo (DI) | `lib/di.ts` |
 
-- **Puertos** = Contratos (TypeScript interfaces)
-- **Adaptadores** = Implementaciones concretas
-- **Composition Root** = Donde conectas todo
+Los puertos y adaptadores son la esencia de la arquitectura hexagonal. Dominarlos significa:
+- **Puertos** = Contratos (TypeScript interfaces puras)
+- **Adaptadores** = Implementaciones concretas (cambiables)
+- **Composition Root** = El único lugar donde sabés qué adaptador se usa
 - **El dominio manda** — La infraestructura obedece

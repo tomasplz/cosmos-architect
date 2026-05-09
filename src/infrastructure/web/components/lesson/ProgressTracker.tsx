@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getCompleteLessonService, progressRepo } from "@/infrastructure/web/lib/di";
+import { getCompleteLessonService, progressRepo, achievementRepo } from "@/infrastructure/web/lib/di";
+import { getUnlockablesForAchievement, saveCelestialSettings, loadCelestialSettings } from "@/infrastructure/web/lib/celestial-unlocks";
+import { showAchievementToast } from "@/infrastructure/web/components/rewards/AchievementToast";
 
 interface ProgressTrackerProps {
   lessonId: string;
@@ -21,11 +23,29 @@ export function ProgressTracker({ lessonId }: ProgressTrackerProps) {
     setLoading(true);
     try {
       const service = getCompleteLessonService();
-      await service.execute({
+      const result = await service.execute({
         userId: "anonymous",
         lessonId,
       });
       setCompleted(true);
+
+      for (const achievementId of result.newAchievements) {
+        const achievement = await achievementRepo.getById(achievementId);
+        if (!achievement) continue;
+        showAchievementToast(
+          achievement.title["es"],
+          achievement.description["es"],
+          achievement.icon,
+        );
+        const unlockables = getUnlockablesForAchievement(achievementId);
+        if (unlockables.length > 0) {
+          const settings = loadCelestialSettings();
+          for (const unlockable of unlockables) {
+            settings.add(unlockable.kind);
+          }
+          saveCelestialSettings(settings);
+        }
+      }
     } finally {
       setLoading(false);
     }

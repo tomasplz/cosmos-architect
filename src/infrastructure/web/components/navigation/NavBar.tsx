@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { GraduationCap, BookOpen, Languages } from "lucide-react";
+import { GraduationCap, BookOpen, Trophy, Telescope, Languages } from "lucide-react";
 
 export function NavBar() {
   const t = useTranslations("nav");
   const locale = useLocale();
+  const pathname = usePathname();
   const otherLocale = locale === "es" ? "en" : "es";
 
   return (
@@ -30,7 +31,24 @@ export function NavBar() {
             </Link>
 
             <Link
-              href={`/${otherLocale}`}
+              href="/achievements"
+              className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground"
+            >
+              <Trophy className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("achievements")}</span>
+            </Link>
+
+            <Link
+              href="/sanctuary"
+              className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground"
+            >
+              <Telescope className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("sanctuary")}</span>
+            </Link>
+
+            <Link
+              href={pathname}
+              locale={otherLocale}
               className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs transition-colors hover:border-primary hover:text-primary-glow"
             >
               <Languages className="h-3.5 w-3.5" />

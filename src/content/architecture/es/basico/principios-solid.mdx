@@ -1,11 +1,11 @@
 ---
 id: "solid-principles"
-title_en: "SOLID Principles"
-title_es: "Principios SOLID"
+title_en: "SOLID Principles for Hexagonal Architecture"
+title_es: "Principios SOLID para Arquitectura Hexagonal"
 level: "basic"
 module: "hexagonal-fundamentals"
 order: 2
-duration_minutes: 35
+duration_minutes: 40
 celestial_body:
   name: "TRAPPIST-1e"
   type: "exoplanet"
@@ -19,158 +19,397 @@ celestial_body:
     - "Recibe radiación similar a la Tierra"
 prerequisites:
   - "hexagonal-intro"
-tags: ["solid", "design", "principles"]
+tags: ["solid", "design", "principles", "clean-code"]
 interactive_elements:
   - type: "quiz"
-    title_es: "Quiz: SOLID"
-    title_en: "Quiz: SOLID"
-    questions: 3
+    title_es: "Quiz: Principios SOLID"
+    title_en: "Quiz: SOLID Principles"
   - type: "exercise"
     title_es: "Ejercicio: Refactoriza Código con SOLID"
     title_en: "Exercise: Refactor Code with SOLID"
+    description_es: "Toma el código legacy proporcionado y refactorízalo aplicando SOLID + hexagonal."
+    description_en: "Take the provided legacy code and refactor it applying SOLID + hexagonal."
+    hints:
+      - "Empezá por identificar las responsabilidades mezcladas (SRP): UserManager valida, persiste Y envía emails."
+      - "Creá una interfaz UserRepository (DIP) para desacoplar la base de datos."
+      - "Separá el envío de emails en un NotificationPort (ISP)."
+      - "Aplicá DIP: el dominio define las interfaces (UserRepository, NotificationPort), la infraestructura las implementa."
+quiz_questions:
+  - id: "s-q1"
+    question_es: "¿Qué significa la 'S' en SOLID?"
+    question_en: "What does the 'S' in SOLID stand for?"
+    options:
+      - es: "Simple Responsibility"
+        en: "Simple Responsibility"
+      - es: "Single Responsibility Principle"
+        en: "Single Responsibility Principle"
+      - es: "Separation of Concerns"
+        en: "Separation of Concerns"
+      - es: "System Responsibility"
+        en: "System Responsibility"
+    correctIndex: 1
+    explanation_es: "S = Single Responsibility Principle: una clase debe tener una, y solo una, razón para cambiar."
+    explanation_en: "S = Single Responsibility Principle: a class should have one, and only one, reason to change."
+  - id: "s-q2"
+    question_es: "¿Qué principio SOLID es el corazón de la arquitectura hexagonal?"
+    question_en: "Which SOLID principle is the heart of hexagonal architecture?"
+    options:
+      - es: "Single Responsibility"
+        en: "Single Responsibility"
+      - es: "Open/Closed"
+        en: "Open/Closed"
+      - es: "Dependency Inversion (DIP)"
+        en: "Dependency Inversion (DIP)"
+      - es: "Interface Segregation"
+        en: "Interface Segregation"
+    correctIndex: 2
+    explanation_es: "El Dependency Inversion Principle (DIP) es la base de hexagonal: los módulos de alto nivel no dependen de los de bajo nivel, ambos dependen de abstracciones."
+    explanation_en: "The Dependency Inversion Principle (DIP) is the foundation of hexagonal: high-level modules don't depend on low-level ones, both depend on abstractions."
+  - id: "s-q3"
+    question_es: "¿Qué significa el Principio de Abierto/Cerrado (OCP)?"
+    question_en: "What does the Open/Closed Principle (OCP) mean?"
+    options:
+      - es: "El código debe ser de código abierto"
+        en: "Code must be open source"
+      - es: "Abierto para extensión, cerrado para modificación"
+        en: "Open for extension, closed for modification"
+      - es: "Siempre abierto a cambios"
+        en: "Always open to changes"
+      - es: "Cerrado para siempre después del deploy"
+        en: "Closed forever after deployment"
+    correctIndex: 1
+    explanation_es: "OCP: Las entidades deben estar abiertas para extensión (podés agregar comportamiento nuevo) pero cerradas para modificación (sin tocar el código existente)."
+    explanation_en: "OCP: Entities should be open for extension (you can add new behavior) but closed for modification (without touching existing code)."
+  - id: "s-q4"
+    question_es: "¿Cómo se aplica el LSP (Liskov) en arquitectura hexagonal?"
+    question_en: "How is LSP (Liskov) applied in hexagonal architecture?"
+    options:
+      - es: "No se aplica"
+        en: "It doesn't apply"
+      - es: "Todo adaptador que implementa un puerto debe ser intercambiable"
+        en: "Every adapter implementing a port must be interchangeable"
+      - es: "Solo se aplica en herencia de clases"
+        en: "Only applies to class inheritance"
+      - es: "Significa que no hay que usar interfaces"
+        en: "It means you shouldn't use interfaces"
+    correctIndex: 1
+    explanation_es: "LSP: Cualquier adaptador que implemente un puerto debe poder sustituir a otro sin que el sistema falle. Si un InMemoryRepo y un PostgresRepo implementan el mismo puerto, el servicio debe funcionar igual con ambos."
+    explanation_en: "LSP: Any adapter implementing a port must be able to substitute another without the system failing. If InMemoryRepo and PostgresRepo implement the same port, the service must work identically with both."
+  - id: "s-q5"
+    question_es: "¿Qué problema resuelve la Segregación de Interfaces (ISP)?"
+    question_en: "What problem does Interface Segregation (ISP) solve?"
+    options:
+      - es: "Hace que el código sea más rápido"
+        en: "Makes code faster"
+      - es: "Evita que los clientes dependan de interfaces que no usan"
+        en: "Prevents clients from depending on interfaces they don't use"
+      - es: "Reduce el número de archivos"
+        en: "Reduces the number of files"
+      - es: "Elimina la necesidad de TypeScript"
+        en: "Eliminates the need for TypeScript"
+    correctIndex: 1
+    explanation_es: "ISP: Mejor muchas interfaces pequeñas y específicas que una interfaz gigante. En hexagonal, esto significa puertos enfocados en una sola responsabilidad."
+    explanation_en: "ISP: Better many small, specific interfaces than one giant interface. In hexagonal, this means ports focused on a single responsibility."
+  - id: "s-q6"
+    question_es: "¿Cuál es la diferencia entre SRP y ISP?"
+    question_en: "What's the difference between SRP and ISP?"
+    options:
+      - es: "Son lo mismo"
+        en: "They are the same"
+      - es: "SRP aplica a clases, ISP aplica a interfaces"
+        en: "SRP applies to classes, ISP applies to interfaces"
+      - es: "SRP es sobre métodos, ISP sobre propiedades"
+        en: "SRP is about methods, ISP about properties"
+      - es: "No hay diferencia"
+        en: "There is no difference"
+    correctIndex: 1
+    explanation_es: "SRP dice que una clase debe tener una sola razón para cambiar. ISP dice que una interfaz no debe forzar a sus clientes a implementar métodos que no usan."
+    explanation_en: "SRP says a class should have one reason to change. ISP says an interface should not force its clients to implement methods they don't use."
+  - id: "s-q7"
+    question_es: "En hexagonal, ¿dónde se aplica principalmente el DIP?"
+    question_en: "In hexagonal, where is DIP primarily applied?"
+    options:
+      - es: "Solo en los controladores"
+        en: "Only in controllers"
+      - es: "El dominio define puertos (interfaces), la infraestructura los implementa"
+        en: "The domain defines ports (interfaces), infrastructure implements them"
+      - es: "En la capa de presentación"
+        en: "In the presentation layer"
+      - es: "Solo en los tests"
+        en: "Only in tests"
+    correctIndex: 1
+    explanation_es: "El DIP se materializa cuando el dominio define los puertos (abstracciones) y la infraestructura provee los adaptadores (implementaciones)."
+    explanation_en: "DIP materializes when the domain defines ports (abstractions) and infrastructure provides adapters (implementations)."
+  - id: "s-q8"
+    question_es: "¿Qué pasa si una clase tiene múltiples responsabilidades?"
+    question_en: "What happens if a class has multiple responsibilities?"
+    options:
+      - es: "Es más eficiente"
+        en: "It's more efficient"
+      - es: "Nada, es normal"
+        en: "Nothing, it's normal"
+      - es: "Se vuelve frágil: un cambio en una responsabilidad puede romper otras"
+        en: "It becomes fragile: a change in one responsibility can break others"
+      - es: "TypeScript lo impide automáticamente"
+        en: "TypeScript prevents it automatically"
+    correctIndex: 2
+    explanation_es: "Múltiples responsabilidades = múltiples razones para cambiar. Si cambiás la lógica de validación, no deberías arriesgarte a romper la lógica de persistencia."
+    explanation_en: "Multiple responsibilities = multiple reasons to change. If you change validation logic, you shouldn't risk breaking persistence logic."
+  - id: "s-q9"
+    question_es: "¿Es SOLID un checklist que hay que seguir al 100%?"
+    question_en: "Is SOLID a checklist to follow 100%?"
+    options:
+      - es: "Sí, siempre y en todo proyecto"
+        en: "Yes, always and in every project"
+      - es: "No, son principios guía. Aplicarlos con criterio según el contexto"
+        en: "No, they are guiding principles. Apply them with judgment based on context"
+      - es: "Solo en proyectos grandes"
+        en: "Only in large projects"
+      - es: "Solo si usas Java"
+        en: "Only if you use Java"
+    correctIndex: 1
+    explanation_es: "SOLID son principios, no reglas absolutas. En un CRUD simple, quizás no necesitás aplicar todos. En un dominio complejo, te salvan la vida."
+    explanation_en: "SOLID are principles, not absolute rules. In a simple CRUD, you might not need all. In a complex domain, they save your life."
+  - id: "s-q10"
+    question_es: "¿Cómo se relaciona SOLID con Clean Architecture?"
+    question_en: "How does SOLID relate to Clean Architecture?"
+    options:
+      - es: "No tienen relación"
+        en: "They are unrelated"
+      - es: "Clean Architecture es la aplicación práctica de SOLID a nivel de sistema"
+        en: "Clean Architecture is the practical application of SOLID at the system level"
+      - es: "SOLID reemplaza a Clean Architecture"
+        en: "SOLID replaces Clean Architecture"
+      - es: "Son conceptos opuestos"
+        en: "They are opposite concepts"
+    correctIndex: 1
+    explanation_es: "Clean Architecture (y hexagonal) son la manifestación de SOLID a nivel arquitectónico. El DIP es especialmente visible en la regla de dependencia."
+    explanation_en: "Clean Architecture (and hexagonal) are the manifestation of SOLID at the architectural level. DIP is especially visible in the dependency rule."
 achievement: "solid-master"
 ---
 
-# Principios SOLID
+# Principios SOLID para Arquitectura Hexagonal
 
 ## ¿Qué es SOLID?
 
-SOLID es un acrónimo de cinco principios de diseño de software orientado a objetos, introducidos por Robert C. Martin (Uncle Bob). Estos principios son la base para escribir código mantenible, escalable y testeable.
+SOLID es un acrónimo de cinco principios de diseño de software orientado a objetos, introducidos por Robert C. Martin (Uncle Bob). Estos principios son la base para escribir código mantenible, escalable y testeable. En el contexto de la arquitectura hexagonal, SOLID no es opcional — es el fundamento sobre el que se construye todo.
 
-Los cinco principios son:
+| Principio | Significado | Qué resuelve |
+|-----------|-------------|--------------|
+| **S** | Single Responsibility | Una clase = una razón para cambiar |
+| **O** | Open/Closed | Extender sin modificar código existente |
+| **L** | Liskov Substitution | Subtipos intercambiables sin romper el sistema |
+| **I** | Interface Segregation | Interfaces pequeñas y específicas |
+| **D** | Dependency Inversion | Depender de abstracciones, no de concreciones |
 
-| Principio | Significado |
-|-----------|-------------|
-| **S** | Single Responsibility Principle |
-| **O** | Open/Closed Principle |
-| **L** | Liskov Substitution Principle |
-| **I** | Interface Segregation Principle |
-| **D** | Dependency Inversion Principle |
-
-## S — Principio de Responsabilidad Única
+## S — Principio de Responsabilidad Única (SRP)
 
 > Una clase debe tener una, y solo una, razón para cambiar.
 
-Esto significa que cada módulo o clase debe ser responsable de una única parte de la funcionalidad.
+Esto significa que cada módulo o clase debe ser responsable de **una única parte de la funcionalidad del sistema**. Si una clase maneja validación, persistencia y notificaciones, tenés 3 razones para cambiarla — y cada cambio arriesga romper las otras 2.
 
-### Ejemplo:
+### Ejemplo Real:
 
 ```typescript
-// ❌ MAL: Múltiples responsabilidades
-class Report {
-  generate(): string { /* ... */ }
-  saveToFile(path: string): void { /* ... */ }
-  sendByEmail(to: string): void { /* ... */ }
+// ❌ MAL: 3 responsabilidades en una clase
+class ReportManager {
+  generatePDF(data: SalesData): Buffer {
+    // 1. Lógica de generación del reporte
+    const pdf = PDFGenerator.create(data);
+    return pdf;
+  }
+
+  async saveToDisk(path: string, pdf: Buffer): Promise<void> {
+    // 2. Lógica de persistencia en archivos
+    await fs.writeFile(path, pdf);
+  }
+
+  async sendByEmail(to: string, pdf: Buffer): Promise<void> {
+    // 3. Lógica de envío de emails
+    await emailService.send({ to, attachment: pdf });
+  }
 }
 
-// ✅ BIEN: Responsabilidades separadas
+// ✅ BIEN: Cada clase tiene UNA responsabilidad
 class ReportGenerator {
-  generate(): string { /* ... */ }
+  generate(data: SalesData): Buffer {
+    return PDFGenerator.create(data);
+  }
 }
 
-class ReportPersistence {
-  saveToFile(report: string, path: string): void { /* ... */ }
+class ReportStorage {
+  async save(path: string, content: Buffer): Promise<void> {
+    await fs.writeFile(path, content);
+  }
 }
 
-class ReportNotifier {
-  sendByEmail(report: string, to: string): void { /* ... */ }
-}
-```
-
-## O — Principio de Abierto/Cerrado
-
-> Las entidades de software deben estar abiertas para extensión, pero cerradas para modificación.
-
-Puedes agregar nuevo comportamiento sin modificar el código existente.
-
-### Ejemplo con Arquitectura Hexagonal:
-
-```typescript
-// Puerto (abierto para extensión)
-interface PaymentProcessor {
-  process(amount: number): Promise<void>;
-}
-
-// Adaptadores (extensiones)
-class StripeProcessor implements PaymentProcessor {
-  async process(amount: number): Promise<void> { /* Stripe API */ }
-}
-
-class PayPalProcessor implements PaymentProcessor {
-  async process(amount: number): Promise<void> { /* PayPal API */ }
-}
-
-// El dominio está CERRADO para modificación — no cambia
-class CheckoutService {
-  constructor(private processor: PaymentProcessor) {}
-
-  async execute(amount: number): Promise<void> {
-    await this.processor.process(amount);
+class ReportMailer {
+  async send(to: string, pdf: Buffer): Promise<void> {
+    await emailService.send({ to, attachment: pdf });
   }
 }
 ```
 
-## L — Principio de Sustitución de Liskov
+**En hexagonal**: cada adaptador tiene UNA responsabilidad. El `PostgresTaskRepo` solo persiste tareas. El `EmailNotificationAdapter` solo envía emails. Nunca mezclamos.
 
-> Las clases derivadas deben ser sustituibles por sus clases base sin alterar el comportamiento correcto del programa.
+## O — Principio de Abierto/Cerrado (OCP)
 
-En arquitectura hexagonal, esto significa que **cualquier adaptador que implemente un puerto debe ser intercambiable**.
+> Las entidades de software deben estar abiertas para extensión, pero cerradas para modificación.
+
+Podés agregar nuevo comportamiento sin modificar el código existente. Esto se logra mediante **polimorfismo** — implementando interfaces en vez de modificar clases base.
+
+### La Magia de OCP en Hexagonal:
 
 ```typescript
-interface TaskRepository {
-  save(task: Task): Promise<void>;
-  findById(id: string): Promise<Task | null>;
+// Puerto: CERRADO para modificación (nunca cambia)
+interface PaymentProcessor {
+  process(amount: number, currency: string): Promise<PaymentResult>;
 }
 
-// Ambos deben ser intercambiables
-class PostgresTaskRepo implements TaskRepository { /* ... */ }
-class InMemoryTaskRepo implements TaskRepository { /* ... */ }
+// Adaptadores: ABIERTO para extensión (agregás los que necesites)
+class StripeProcessor implements PaymentProcessor {
+  async process(amount: number, currency: string): Promise<PaymentResult> {
+    return stripe.charges.create({ amount, currency });
+  }
+}
 
-// El servicio funciona igual con cualquiera
-const service = new TaskService(postgresRepo); // o inMemoryRepo
+class PayPalProcessor implements PaymentProcessor {
+  async process(amount: number, currency: string): Promise<PaymentResult> {
+    return paypal.orders.create({ amount, currency });
+  }
+}
+
+class CryptoProcessor implements PaymentProcessor {
+  async process(amount: number, currency: string): Promise<PaymentResult> {
+    return coinbase.charge({ amount, currency });
+  }
+}
+
+// El dominio NUNCA cambió — solo agregaste adaptadores
+class CheckoutService {
+  constructor(private processor: PaymentProcessor) {}
+  async execute(amount: number): Promise<void> {
+    await this.processor.process(amount, "USD");
+  }
+}
 ```
 
-## I — Principio de Segregación de Interfaces
+**Regla práctica**: Si para agregar una nueva pasarela de pago tenés que modificar `CheckoutService`, violaste OCP. Si solo creás un nuevo archivo implementando `PaymentProcessor`, lo aplicaste correctamente.
+
+## L — Principio de Sustitución de Liskov (LSP)
+
+> Si S es un subtipo de T, entonces los objetos de tipo T pueden ser reemplazados por objetos de tipo S sin alterar las propiedades deseables del programa.
+
+Traducción práctica: **todo adaptador que implemente un puerto debe ser 100% intercambiable**.
+
+```typescript
+interface UserRepository {
+  findById(id: string): Promise<User | null>;
+  save(user: User): Promise<void>;
+}
+
+// Ambos cumplen exactamente el mismo contrato
+class PostgresUserRepo implements UserRepository {
+  async findById(id: string): Promise<User | null> {
+    return db.query("SELECT * FROM users WHERE id = $1", [id]);
+  }
+  async save(user: User): Promise<void> {
+    await db.query("INSERT INTO users ...", [user]);
+  }
+}
+
+class InMemoryUserRepo implements UserRepository {
+  private users = new Map<string, User>();
+
+  async findById(id: string): Promise<User | null> {
+    return this.users.get(id) ?? null;
+  }
+  async save(user: User): Promise<void> {
+    this.users.set(user.id, user);
+  }
+}
+
+// El servicio funciona EXACTAMENTE igual con cualquiera
+const prodService = new UserService(new PostgresUserRepo());
+const testService = new UserService(new InMemoryUserRepo());
+```
+
+### Violación común de LSP:
+
+```typescript
+// ❌ MAL: Este adaptador lanza errores que el contrato no declara
+class CachedUserRepo implements UserRepository {
+  async findById(id: string): Promise<User | null> {
+    if (!cache.isConnected()) {
+      throw new Error("Cache unavailable"); // El consumidor no espera esto
+    }
+    return cache.get(id);
+  }
+}
+```
+
+## I — Principio de Segregación de Interfaces (ISP)
 
 > Los clientes no deben depender de interfaces que no usan.
 
-Prefiere interfaces pequeñas y específicas sobre interfaces grandes y genéricas.
+Prefiere interfaces pequeñas y específicas sobre interfaces grandes y genéricas. Esto es **especialmente relevante en hexagonal** al diseñar puertos.
 
 ```typescript
-// ❌ MAL: Interfaz monolítica
-interface UserRepository {
-  save(user: User): Promise<void>;
+// ❌ MAL: Un solo puerto gigante
+interface TaskRepository {
+  save(task: Task): Promise<void>;
   delete(id: string): Promise<void>;
-  findByEmail(email: string): Promise<User | null>;
-  updateAvatar(id: string, avatar: File): Promise<void>; // ¿todos la usan?
-  resetPassword(id: string): Promise<void>;              // ¿todos la usan?
+  findById(id: string): Promise<Task | null>;
+  findAll(): Promise<Task[]>;
+  findByStatus(status: string): Promise<Task[]>;
+  findOverdue(): Promise<Task[]>;
+  getStatistics(): Promise<TaskStats>;
+  bulkCreate(tasks: Task[]): Promise<void>;
+  archive(id: string): Promise<void>;
 }
 
-// ✅ BIEN: Interfaces segregadas
-interface UserReadRepository {
-  findByEmail(email: string): Promise<User | null>;
-}
-
-interface UserWriteRepository {
-  save(user: User): Promise<void>;
+// ✅ BIEN: Puertos segregados por responsabilidad
+interface TaskWriteRepository {
+  save(task: Task): Promise<void>;
   delete(id: string): Promise<void>;
 }
 
-interface UserProfileRepository {
-  updateAvatar(id: string, avatar: File): Promise<void>;
+interface TaskReadRepository {
+  findById(id: string): Promise<Task | null>;
+  findAll(): Promise<Task[]>;
+  findByStatus(status: string): Promise<Task[]>;
+}
+
+interface TaskReportingRepository {
+  getStatistics(): Promise<TaskStats>;
+  findOverdue(): Promise<Task[]>;
 }
 ```
 
-## D — Principio de Inversión de Dependencias
+**Regla**: Si un adaptador implementa métodos que nunca se usan en producción (pero necesita implementarlos por el contrato), la interfaz es demasiado grande.
 
-> Los módulos de alto nivel no deben depender de módulos de bajo nivel. Ambos deben depender de abstracciones.
+## D — Principio de Inversión de Dependencias (DIP)
 
-Este es **el corazón de la arquitectura hexagonal**.
+> Los módulos de alto nivel no deben depender de módulos de bajo nivel. Ambos deben depender de abstracciones. Las abstracciones no deben depender de los detalles. Los detalles deben depender de las abstracciones.
+
+**Este es el corazón de la arquitectura hexagonal.**
 
 ```typescript
-// ❌ MAL: Alto nivel depende de bajo nivel
+// ❌ MAL: Módulo de alto nivel (OrderService)
+//         depende de módulo de bajo nivel (MySQL)
 class OrderService {
-  private db = new PostgreSQL(); // dependencia directa (bajo nivel)
+  private db: MySQLConnection; // dependencia concreta
+
+  constructor() {
+    this.db = new MySQLConnection({
+      host: "localhost",
+      database: "orders",
+    });
+  }
+
+  async placeOrder(order: Order): Promise<void> {
+    await this.db.execute("INSERT INTO orders ...");
+  }
 }
 
 // ✅ BIEN: Ambos dependen de abstracciones
@@ -178,55 +417,88 @@ interface OrderRepository {
   save(order: Order): Promise<void>;
 }
 
+// Alto nivel
 class OrderService {
   constructor(private repo: OrderRepository) {} // depende de abstracción
+  async placeOrder(order: Order): Promise<void> {
+    await this.repo.save(order);
+  }
 }
 
+// Bajo nivel
 class PostgresOrderRepository implements OrderRepository {
-  // depende de la misma abstracción
+  constructor(private db: PostgresClient) {} // también depende de la abstracción
+  async save(order: Order): Promise<void> {
+    await this.db.query("INSERT INTO orders ...");
+  }
 }
 ```
 
-## SOLID + Arquitectura Hexagonal
+### El Flujo de Dependencias Correcto
 
-La arquitectura hexagonal es la materialización de SOLID en la estructura del proyecto:
+```
+OrderService ──→ OrderRepository (interface) ←── PostgresOrderRepository
+  (alto nivel)      (abstracción)                  (bajo nivel)
+      │                                                  │
+      └────────── ambos dependen de ─────────────────────┘
+              la misma abstracción
+```
 
-| Principio | Aplicación en Hexagonal |
-|-----------|------------------------|
-| SRP | Cada adaptador tiene una sola responsabilidad |
-| OCP | Agregar un nuevo adaptador no modifica el dominio |
-| LSP | Todo adaptador que implementa un puerto es intercambiable |
-| ISP | Puertos pequeños y específicos (no repositorios gigantes) |
-| DIP | El dominio define los puertos; la infraestructura los implementa |
+## SOLID + Arquitectura Hexagonal — Mapa Completo
 
-## Ejercicio Práctico
+| Principio | Aplicación en Hexagonal | Ejemplo |
+|-----------|------------------------|---------|
+| **S** | Cada adaptador tiene una sola responsabilidad | `StripeAdapter` solo procesa pagos, no envía emails |
+| **O** | Nuevo adaptador = nuevo archivo, dominio intacto | Agregar `PayPalAdapter` no toca `CheckoutService` |
+| **L** | Todo adaptador que implementa un puerto es intercambiable | Tests con `InMemoryRepo`, prod con `PostgresRepo` |
+| **I** | Puertos pequeños y específicos | `TaskWriteRepo`, `TaskReadRepo` en vez de un `TaskRepo` gigante |
+| **D** | El dominio define puertos; infraestructura los implementa | `OrderRepository` definido en `core/`, implementado en `infra/` |
 
-Refactoriza este código aplicando SOLID:
+## Ejercicio Práctico: De Legacy a Hexagonal + SOLID
+
+Este es el código legacy que recibiste:
 
 ```typescript
 class UserManager {
-  private db: MySQLConnection;
+  private db;
 
   constructor() {
-    this.db = new MySQLConnection("localhost", "users");
+    this.db = new MySQL("localhost", "users_db", "root", "password");
   }
 
-  createUser(name: string, email: string): void {
-    this.db.query(`INSERT INTO users (name, email) VALUES ('${name}', '${email}')`);
-    this.sendWelcomeEmail(email);
+  createUser(name: string, email: string): string {
+    if (!name || !email) throw new Error("Invalid data");
+    const id = Math.random().toString(36);
+    this.db.query(`INSERT INTO users (id, name, email) VALUES ('${id}', '${name}', '${email}')`);
+    EmailService.send(email, "Welcome!", "Thanks for joining!");
+    return id;
   }
 
-  private sendWelcomeEmail(email: string): void {
-    // lógica de email
+  getUser(id: string): any {
+    return this.db.query(`SELECT * FROM users WHERE id = '${id}'`)[0];
+  }
+
+  deleteUser(id: string): void {
+    this.db.query(`DELETE FROM users WHERE id = '${id}'`);
   }
 }
 ```
 
+**Problemas identificados**:
+- ❌ SRP: `createUser` valida, persiste, envía emails (3 razones para cambiar)
+- ❌ OCP: Para cambiar MySQL → Postgres hay que modificar la clase
+- ❌ DIP: Depende directamente de MySQL y EmailService
+- ❌ Inyección SQL: Las queries usan concatenación de strings
+- ❌ Sin tipado fuerte en el retorno de `getUser`
+
 ## Resumen
 
-SOLID no es un checklist — es una **mentalidad**. Cuando diseñes tu código, pregúntate:
-- ¿Esta clase tiene una sola responsabilidad? (S)
-- ¿Puedo extender sin modificar? (O)
-- ¿Mis adaptadores son intercambiables? (L)
-- ¿Mis interfaces son específicas? (I)
-- ¿Mis dependencias apuntan hacia abstracciones? (D)
+| Principio | Pregunta que te debés hacer |
+|-----------|---------------------------|
+| **S** | ¿Esta clase tiene una sola razón para cambiar? |
+| **O** | ¿Puedo agregar funcionalidad sin modificar código existente? |
+| **L** | ¿Mis adaptadores son 100% intercambiables? |
+| **I** | ¿Mis puertos son específicos o están inflados? |
+| **D** | ¿Mis dependencias apuntan hacia abstracciones o concreciones? |
+
+SOLID no es un checklist — es una **mentalidad de diseño**. En hexagonal, estos principios no son opcionales: son la estructura misma del proyecto.

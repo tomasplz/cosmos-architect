@@ -13,7 +13,7 @@ export const cosmosProjectRoadmap = {
           status: "implementing",
           lessons_planned: 3,
           lessons_completed: 3,
-          label: { es: "Fundamentos Hexagonales", en: "Hexagonal Fundamentals" },
+          label: { es: "Arquitectura Hexagonal", en: "Hexagonal Architecture" },
         },
         "clean-architecture": {
           status: "planned",

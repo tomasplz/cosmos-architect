@@ -1,0 +1,263 @@
+---
+id: "ports-adapters"
+title_en: "Ports and Adapters in Depth"
+title_es: "Puertos y Adaptadores en Profundidad"
+level: "basic"
+module: "hexagonal-fundamentals"
+order: 3
+duration_minutes: 35
+celestial_body:
+  name: "Io"
+  type: "moon"
+  description_es: "La luna más volcánicamente activa del Sistema Solar."
+  description_en: "The most volcanically active body in the Solar System."
+  real_facts:
+    - "Has over 400 active volcanoes"
+    - "Its activity is due to Jupiter's tidal forces"
+    - "Discovered by Galileo Galilei in 1610"
+    - "Its surface is constantly renewed by lava"
+    - "Has no visible impact craters"
+prerequisites:
+  - "hexagonal-intro"
+  - "solid-principles"
+tags: ["ports", "adapters", "implementation", "typescript"]
+interactive_elements:
+  - type: "quiz"
+    title_es: "Quiz: Puertos y Adaptadores"
+    title_en: "Quiz: Ports and Adapters"
+    questions: 3
+  - type: "code_sandbox"
+    title_es: "Sandbox: Implementando un Puerto"
+    title_en: "Sandbox: Implementing a Port"
+    language: "typescript"
+achievement: "port-engineer"
+---
+
+# Ports and Adapters in Depth
+
+## Anatomy of a Port
+
+A port is a **TypeScript interface** that defines a contract. It contains no implementation — it only declares which operations are available.
+
+```typescript
+// Input port (primary/driving)
+interface CreateUserPort {
+  execute(command: CreateUserCommand): Promise<User>;
+}
+
+// Output port (secondary/driven)
+interface UserRepositoryPort {
+  save(user: User): Promise<void>;
+  findByEmail(email: string): Promise<User | null>;
+}
+```
+
+## Input Ports vs Output Ports
+
+### Input Ports (Driving Side)
+
+They define **how the outside world invokes the domain**. They are your use cases.
+
+```typescript
+// core/learning/application/ports/in/CompleteLessonPort.ts
+interface CompleteLessonCommand {
+  userId: string;
+  lessonId: string;
+  quizScore?: number;
+}
+
+interface CompleteLessonPort {
+  execute(command: CompleteLessonCommand): Promise<CompleteLessonResult>;
+}
+```
+
+### Output Ports (Driven Side)
+
+They define **how the domain invokes the outside world**. They are your repositories, external services, etc.
+
+```typescript
+// core/learning/application/ports/out/ProgressRepositoryPort.ts
+interface ProgressRepositoryPort {
+  save(progress: Progress): Promise<void>;
+  getByUser(userId: string): Promise<Progress[]>;
+  getCompletedLessonIds(userId: string): Promise<Set<string>>;
+}
+```
+
+## Application Service (Orchestrator)
+
+The service implements an input port and uses output ports:
+
+```typescript
+class CompleteLessonService implements CompleteLessonPort {
+  constructor(
+    private readonly progressRepo: ProgressRepositoryPort,   // output port
+    private readonly achievementRepo: AchievementRepositoryPort, // output port
+  ) {}
+
+  async execute(command: CompleteLessonCommand): Promise<CompleteLessonResult> {
+    // 1. Get existing progress
+    const existing = await this.progressRepo.getByUserAndLesson(
+      command.userId, command.lessonId
+    );
+
+    // 2. Apply domain logic
+    const progress = existing
+      ? existing.complete(command.quizScore)
+      : Progress.create({ userId: command.userId, lessonId: command.lessonId, completed: true });
+
+    // 3. Persist
+    await this.progressRepo.save(progress);
+
+    // 4. Check unlocked achievements
+    const completedIds = await this.progressRepo.getCompletedLessonIds(command.userId);
+    // ... achievement logic
+
+    return { progressId: progress.id, lessonId: command.lessonId, completed: true, newAchievements: [] };
+  }
+}
+```
+
+**Critical point**: The service does NOT know whether data goes to localStorage, IndexedDB, or Supabase. It only knows the `ProgressRepositoryPort` interface.
+
+## Adapters: The Real Implementation
+
+### In-Memory (for tests)
+
+```typescript
+class InMemoryProgressRepository implements ProgressRepositoryPort {
+  private progresses = new Map<string, Progress>();
+
+  async save(progress: Progress): Promise<void> {
+    this.progresses.set(progress.id, progress);
+  }
+
+  async getCompletedLessonIds(userId: string): Promise<Set<string>> {
+    const userProgresses = Array.from(this.progresses.values())
+      .filter(p => p.userId === userId && p.isCompleted);
+    return new Set(userProgresses.map(p => p.lessonId));
+  }
+}
+```
+
+### localStorage (for the browser)
+
+```typescript
+class LocalStorageProgressAdapter implements ProgressRepositoryPort {
+  private readonly KEY = "cosmos-architect:progress";
+
+  async save(progress: Progress): Promise<void> {
+    const all = this.loadAll();
+    all.set(progress.id, progress);
+    localStorage.setItem(this.KEY, JSON.stringify([...all.values()]));
+  }
+
+  private loadAll(): Map<string, Progress> {
+    const raw = localStorage.getItem(this.KEY);
+    // ... deserialization
+  }
+}
+```
+
+## Composition Root (Manual DI)
+
+The composition root is where you connect ports with adapters:
+
+```typescript
+// infrastructure/web/lib/di.ts
+function getProgressRepo(): ProgressRepositoryPort {
+  return typeof window !== "undefined"
+    ? new LocalStorageProgressAdapter()
+    : new InMemoryProgressRepository();
+}
+
+export function getCompleteLessonService(): CompleteLessonPort {
+  return new CompleteLessonService(
+    getProgressRepo(),
+    getAchievementRepo(),
+  );
+}
+```
+
+## Recommended Folder Structure
+
+```
+src/
+├── core/                           # Domain (no external deps)
+│   └── learning/
+│       ├── domain/                 # Entities, value objects
+│       ├── application/
+│       │   ├── ports/in/          # Input ports
+│       │   ├── ports/out/         # Output ports
+│       │   └── services/          # Input port implementations
+│       └── infrastructure/        # Output port implementations
+│           ├── persistence/       # Persistence adapters
+│           └── content/           # Content adapters
+└── infrastructure/
+    └── web/                       # Web adapter (Next.js)
+```
+
+## Complete Data Flow
+
+```
+[User] → [Browser] → [Next.js Page]
+                │
+                ▼
+    [Composition Root (di.ts)]
+         │              │
+         ▼              ▼
+[CompleteLessonService] ← [LessonRepository (port)]
+         │
+         ├──→ [ProgressRepo (port)] → [LocalStorageAdapter]
+         └──→ [AchievementRepo (port)] → [InMemoryAdapter]
+```
+
+## Anti-patterns to Avoid
+
+1. **Domain imports from React/Next.js** — NEVER
+2. **Port has logic** — Ports are only interfaces
+3. **A giant adapter** — Each adapter implements ONE port
+4. **Magic injection** — DI must be explicit and visible
+5. **Ports for everything** — Don't abstract what doesn't change (YAGNI)
+
+## Exercise: Design Your Own Port
+
+Create an output port for a notification service:
+
+```typescript
+// 1. Define the interface (output port)
+interface NotificationPort {
+  sendEmail(to: string, subject: string, body: string): Promise<void>;
+}
+
+// 2. Create the service that uses it (input port)
+class WelcomeService {
+  constructor(private notifier: NotificationPort) {}
+
+  async execute(email: string): Promise<void> {
+    await this.notifier.sendEmail(
+      email,
+      "Welcome to Cosmos Architect",
+      "Thanks for joining the architecture exploration!"
+    );
+  }
+}
+
+// 3. Implement two different adapters
+class ConsoleNotificationAdapter implements NotificationPort {
+  async sendEmail(to: string, subject: string, body: string): Promise<void> {
+    console.log(`[EMAIL] To: ${to}, Subject: ${subject}`);
+  }
+}
+
+// Future: class SendGridAdapter implements NotificationPort { ... }
+```
+
+## Summary
+
+Ports and adapters are the essence of hexagonal architecture. Mastering them means:
+
+- **Ports** = Contracts (TypeScript interfaces)
+- **Adapters** = Concrete implementations
+- **Composition Root** = Where you wire everything together
+- **The domain rules** — Infrastructure obeys

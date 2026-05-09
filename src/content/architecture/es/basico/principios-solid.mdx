@@ -1,0 +1,232 @@
+---
+id: "solid-principles"
+title_en: "SOLID Principles"
+title_es: "Principios SOLID"
+level: "basic"
+module: "hexagonal-fundamentals"
+order: 2
+duration_minutes: 35
+celestial_body:
+  name: "TRAPPIST-1e"
+  type: "exoplanet"
+  description_es: "Exoplaneta rocoso en la zona habitable del sistema TRAPPIST-1. Uno de los mejores candidatos para albergar agua líquida."
+  description_en: "Rocky exoplanet in the habitable zone of the TRAPPIST-1 system. One of the best candidates for liquid water."
+  real_facts:
+    - "Parte de un sistema de 7 planetas del tamaño terrestre"
+    - "Descubierto en 2017"
+    - "Orbita una estrella enana ultrafría a 40 años luz"
+    - "Probablemente tiene una atmósfera densa"
+    - "Recibe radiación similar a la Tierra"
+prerequisites:
+  - "hexagonal-intro"
+tags: ["solid", "design", "principles"]
+interactive_elements:
+  - type: "quiz"
+    title_es: "Quiz: SOLID"
+    title_en: "Quiz: SOLID"
+    questions: 3
+  - type: "exercise"
+    title_es: "Ejercicio: Refactoriza Código con SOLID"
+    title_en: "Exercise: Refactor Code with SOLID"
+achievement: "solid-master"
+---
+
+# Principios SOLID
+
+## ¿Qué es SOLID?
+
+SOLID es un acrónimo de cinco principios de diseño de software orientado a objetos, introducidos por Robert C. Martin (Uncle Bob). Estos principios son la base para escribir código mantenible, escalable y testeable.
+
+Los cinco principios son:
+
+| Principio | Significado |
+|-----------|-------------|
+| **S** | Single Responsibility Principle |
+| **O** | Open/Closed Principle |
+| **L** | Liskov Substitution Principle |
+| **I** | Interface Segregation Principle |
+| **D** | Dependency Inversion Principle |
+
+## S — Principio de Responsabilidad Única
+
+> Una clase debe tener una, y solo una, razón para cambiar.
+
+Esto significa que cada módulo o clase debe ser responsable de una única parte de la funcionalidad.
+
+### Ejemplo:
+
+```typescript
+// ❌ MAL: Múltiples responsabilidades
+class Report {
+  generate(): string { /* ... */ }
+  saveToFile(path: string): void { /* ... */ }
+  sendByEmail(to: string): void { /* ... */ }
+}
+
+// ✅ BIEN: Responsabilidades separadas
+class ReportGenerator {
+  generate(): string { /* ... */ }
+}
+
+class ReportPersistence {
+  saveToFile(report: string, path: string): void { /* ... */ }
+}
+
+class ReportNotifier {
+  sendByEmail(report: string, to: string): void { /* ... */ }
+}
+```
+
+## O — Principio de Abierto/Cerrado
+
+> Las entidades de software deben estar abiertas para extensión, pero cerradas para modificación.
+
+Puedes agregar nuevo comportamiento sin modificar el código existente.
+
+### Ejemplo con Arquitectura Hexagonal:
+
+```typescript
+// Puerto (abierto para extensión)
+interface PaymentProcessor {
+  process(amount: number): Promise<void>;
+}
+
+// Adaptadores (extensiones)
+class StripeProcessor implements PaymentProcessor {
+  async process(amount: number): Promise<void> { /* Stripe API */ }
+}
+
+class PayPalProcessor implements PaymentProcessor {
+  async process(amount: number): Promise<void> { /* PayPal API */ }
+}
+
+// El dominio está CERRADO para modificación — no cambia
+class CheckoutService {
+  constructor(private processor: PaymentProcessor) {}
+
+  async execute(amount: number): Promise<void> {
+    await this.processor.process(amount);
+  }
+}
+```
+
+## L — Principio de Sustitución de Liskov
+
+> Las clases derivadas deben ser sustituibles por sus clases base sin alterar el comportamiento correcto del programa.
+
+En arquitectura hexagonal, esto significa que **cualquier adaptador que implemente un puerto debe ser intercambiable**.
+
+```typescript
+interface TaskRepository {
+  save(task: Task): Promise<void>;
+  findById(id: string): Promise<Task | null>;
+}
+
+// Ambos deben ser intercambiables
+class PostgresTaskRepo implements TaskRepository { /* ... */ }
+class InMemoryTaskRepo implements TaskRepository { /* ... */ }
+
+// El servicio funciona igual con cualquiera
+const service = new TaskService(postgresRepo); // o inMemoryRepo
+```
+
+## I — Principio de Segregación de Interfaces
+
+> Los clientes no deben depender de interfaces que no usan.
+
+Prefiere interfaces pequeñas y específicas sobre interfaces grandes y genéricas.
+
+```typescript
+// ❌ MAL: Interfaz monolítica
+interface UserRepository {
+  save(user: User): Promise<void>;
+  delete(id: string): Promise<void>;
+  findByEmail(email: string): Promise<User | null>;
+  updateAvatar(id: string, avatar: File): Promise<void>; // ¿todos la usan?
+  resetPassword(id: string): Promise<void>;              // ¿todos la usan?
+}
+
+// ✅ BIEN: Interfaces segregadas
+interface UserReadRepository {
+  findByEmail(email: string): Promise<User | null>;
+}
+
+interface UserWriteRepository {
+  save(user: User): Promise<void>;
+  delete(id: string): Promise<void>;
+}
+
+interface UserProfileRepository {
+  updateAvatar(id: string, avatar: File): Promise<void>;
+}
+```
+
+## D — Principio de Inversión de Dependencias
+
+> Los módulos de alto nivel no deben depender de módulos de bajo nivel. Ambos deben depender de abstracciones.
+
+Este es **el corazón de la arquitectura hexagonal**.
+
+```typescript
+// ❌ MAL: Alto nivel depende de bajo nivel
+class OrderService {
+  private db = new PostgreSQL(); // dependencia directa (bajo nivel)
+}
+
+// ✅ BIEN: Ambos dependen de abstracciones
+interface OrderRepository {
+  save(order: Order): Promise<void>;
+}
+
+class OrderService {
+  constructor(private repo: OrderRepository) {} // depende de abstracción
+}
+
+class PostgresOrderRepository implements OrderRepository {
+  // depende de la misma abstracción
+}
+```
+
+## SOLID + Arquitectura Hexagonal
+
+La arquitectura hexagonal es la materialización de SOLID en la estructura del proyecto:
+
+| Principio | Aplicación en Hexagonal |
+|-----------|------------------------|
+| SRP | Cada adaptador tiene una sola responsabilidad |
+| OCP | Agregar un nuevo adaptador no modifica el dominio |
+| LSP | Todo adaptador que implementa un puerto es intercambiable |
+| ISP | Puertos pequeños y específicos (no repositorios gigantes) |
+| DIP | El dominio define los puertos; la infraestructura los implementa |
+
+## Ejercicio Práctico
+
+Refactoriza este código aplicando SOLID:
+
+```typescript
+class UserManager {
+  private db: MySQLConnection;
+
+  constructor() {
+    this.db = new MySQLConnection("localhost", "users");
+  }
+
+  createUser(name: string, email: string): void {
+    this.db.query(`INSERT INTO users (name, email) VALUES ('${name}', '${email}')`);
+    this.sendWelcomeEmail(email);
+  }
+
+  private sendWelcomeEmail(email: string): void {
+    // lógica de email
+  }
+}
+```
+
+## Resumen
+
+SOLID no es un checklist — es una **mentalidad**. Cuando diseñes tu código, pregúntate:
+- ¿Esta clase tiene una sola responsabilidad? (S)
+- ¿Puedo extender sin modificar? (O)
+- ¿Mis adaptadores son intercambiables? (L)
+- ¿Mis interfaces son específicas? (I)
+- ¿Mis dependencias apuntan hacia abstracciones? (D)

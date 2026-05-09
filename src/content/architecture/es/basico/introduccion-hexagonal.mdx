@@ -1,0 +1,160 @@
+---
+id: "hexagonal-intro"
+title_en: "Introduction to Hexagonal Architecture"
+title_es: "Introducción a la Arquitectura Hexagonal"
+level: "basic"
+module: "hexagonal-fundamentals"
+order: 1
+duration_minutes: 30
+celestial_body:
+  name: "Kepler-186f"
+  type: "exoplanet"
+  description_es: "Primer exoplaneta del tamaño de la Tierra descubierto en la zona habitable de su estrella. Orbita una enana roja a 500 años luz."
+  description_en: "First Earth-sized exoplanet discovered in the habitable zone of its star. Orbits a red dwarf 500 light-years away."
+  real_facts:
+    - "Descubierto en 2014 por el telescopio Kepler"
+    - "Su órbita dura 130 días terrestres"
+    - "Está a 0.5 UA de su estrella Kepler-186"
+    - "Su estrella es más fría y pequeña que el Sol"
+    - "Es ~10% más grande que la Tierra"
+prerequisites: []
+tags: ["hexagonal", "architecture", "ports", "adapters"]
+interactive_elements:
+  - type: "quiz"
+    title_es: "Quiz: Conceptos Básicos"
+    title_en: "Quiz: Basic Concepts"
+    questions: 3
+  - type: "code_sandbox"
+    title_es: "Sandbox: Tu Primer Puerto"
+    title_en: "Sandbox: Your First Port"
+    language: "typescript"
+  - type: "exercise"
+    title_es: "Ejercicio: Identifica Puertos y Adaptadores"
+    title_en: "Exercise: Identify Ports and Adapters"
+achievement: "exoplanet-explorer"
+---
+
+# Introducción a la Arquitectura Hexagonal
+
+## ¿Qué es la Arquitectura Hexagonal?
+
+La Arquitectura Hexagonal, también conocida como **Puertos y Adaptadores**, fue propuesta por Alistair Cockburn en 2005. Su objetivo principal es crear aplicaciones que sean independientes de su infraestructura externa.
+
+Imagina un hexágono: en el centro está la **lógica de negocio pura** (el dominio). Cada lado del hexágono representa un **puerto** — una interfaz que define un contrato. Los **adaptadores** se conectan a estos puertos para comunicarse con el mundo exterior.
+
+## La Regla de Dependencia
+
+La regla fundamental es simple pero poderosa:
+
+> **El dominio NUNCA depende de la infraestructura. La infraestructura depende del dominio.**
+
+```typescript
+// ❌ MAL: El dominio depende de la infraestructura
+class UserService {
+  private db = new PostgreSQL(); // dependencia directa
+}
+
+// ✅ BIEN: El dominio define el puerto
+interface UserRepository {
+  save(user: User): Promise<void>;
+}
+
+class UserService {
+  constructor(private repo: UserRepository) {} // depende de la abstracción
+}
+```
+
+## ¿Por Qué Hexagonal?
+
+### Beneficios Clave:
+
+- **Testeabilidad**: El dominio se prueba sin base de datos, sin HTTP, sin nada externo
+- **Flexibilidad**: Cambiar de PostgreSQL a MongoDB solo requiere un nuevo adaptador
+- **Mantenibilidad**: Cada pieza tiene una responsabilidad clara
+- **Independencia del framework**: Tu lógica de negocio no sabe si usas Express, NestJS o Next.js
+
+## Componentes Principales
+
+### 1. El Dominio (Core)
+
+Contiene las **entidades**, **value objects** y **reglas de negocio**. Es código TypeScript puro, sin imports de frameworks.
+
+### 2. Los Puertos (Ports)
+
+Son **interfaces** que definen contratos. Hay dos tipos:
+- **Puertos de entrada (primarios)**: Cómo se invoca al dominio (casos de uso)
+- **Puertos de salida (secundarios)**: Cómo el dominio invoca al exterior (repositorios)
+
+### 3. Los Adaptadores (Adapters)
+
+Implementaciones concretas de los puertos. Ejemplos:
+- Un `RESTController` adapta HTTP al dominio
+- Un `PostgresUserRepository` adapta el dominio a PostgreSQL
+- Un `InMemoryRepository` adapta el dominio a memoria (para tests)
+
+## Ejemplo Práctico
+
+Veamos cómo luce en código real:
+
+```typescript
+// DOMINIO - core/task/domain/Task.ts
+export class Task {
+  constructor(
+    public readonly id: string,
+    public title: string,
+    public completed: boolean,
+  ) {}
+
+  complete(): void {
+    this.completed = true;
+  }
+}
+
+// PUERTO DE SALIDA - core/task/application/ports/out/TaskRepository.ts
+export interface TaskRepository {
+  save(task: Task): Promise<void>;
+  findById(id: string): Promise<Task | null>;
+  findAll(): Promise<Task[]>;
+}
+
+// SERVICIO DE APLICACIÓN - core/task/application/services/CreateTaskService.ts
+export class CreateTaskService {
+  constructor(private readonly taskRepo: TaskRepository) {}
+
+  async execute(title: string): Promise<Task> {
+    const task = new Task(crypto.randomUUID(), title, false);
+    await this.taskRepo.save(task);
+    return task;
+  }
+}
+
+// ADAPTADOR - infrastructure/api/CreateTaskController.ts
+export class CreateTaskController {
+  constructor(private readonly service: CreateTaskService) {}
+
+  async handle(req: Request, res: Response): Promise<void> {
+    const { title } = req.body;
+    const task = await this.service.execute(title);
+    res.status(201).json(task);
+  }
+}
+```
+
+## El Flujo de una Petición
+
+1. **Cliente** → HTTP Request
+2. **Adaptador de entrada** (Controller) → Convierte HTTP a llamada de dominio
+3. **Puerto de entrada** (Caso de uso) → Ejecuta la lógica
+4. **Dominio** → Aplica reglas de negocio
+5. **Puerto de salida** (Repositorio) → Persiste los datos
+6. **Adaptador de salida** (DB) → Ejecuta la operación real
+
+## Errores Comunes
+
+- **Poner lógica de negocio en los controladores**: El controlador solo debe traducir HTTP a dominio
+- **El dominio conoce la base de datos**: Si tu entidad tiene un método `save()`, rompiste la regla
+- **Demasiados puertos**: No todo necesita un puerto. Empieza simple y abstrae cuando duela
+
+## Resumen
+
+La Arquitectura Hexagonal no es magia — es **disciplina**. Separar el dominio de la infraestructura paga dividendos enormes en mantenibilidad y testabilidad. En las próximas lecciones construiremos sobre estos fundamentos.

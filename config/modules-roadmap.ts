@@ -1,0 +1,177 @@
+export const cosmosProjectRoadmap = {
+  project: {
+    name: "Cosmos Architect",
+    version: "0.1.0",
+    status: "iteration_1_in_progress",
+  },
+  galaxies: {
+    architecture: {
+      label: { es: "Arquitectura de Software", en: "Software Architecture" },
+      status: "in_progress",
+      systems: {
+        "hexagonal-fundamentals": {
+          status: "implementing",
+          lessons_planned: 3,
+          lessons_completed: 3,
+          label: { es: "Fundamentos Hexagonales", en: "Hexagonal Fundamentals" },
+        },
+        "clean-architecture": {
+          status: "planned",
+          lessons_planned: 4,
+          lessons_completed: 0,
+          label: { es: "Clean Architecture", en: "Clean Architecture" },
+          target_iteration: "2",
+        },
+        "testing-strategies": {
+          status: "planned",
+          lessons_planned: 5,
+          lessons_completed: 0,
+          label: { es: "Estrategias de Testing", en: "Testing Strategies" },
+          target_iteration: "2",
+          description: {
+            es: "Unit testing, integration testing, testing ports & adapters, TDD con hexagonal, mocks vs stubs vs fakes.",
+            en: "Unit testing, integration testing, testing ports & adapters, TDD with hexagonal, mocks vs stubs vs fakes.",
+          },
+        },
+        "onion-architecture": {
+          status: "planned",
+          lessons_planned: 3,
+          lessons_completed: 0,
+          label: { es: "Onion Architecture", en: "Onion Architecture" },
+          target_iteration: "3",
+        },
+        "ddd-tactical": {
+          status: "planned",
+          lessons_planned: 5,
+          lessons_completed: 0,
+          label: { es: "DDD Táctico", en: "Tactical DDD" },
+          target_iteration: "3",
+        },
+        "cqrs-event-sourcing": {
+          status: "planned",
+          lessons_planned: 4,
+          lessons_completed: 0,
+          label: { es: "CQRS + Event Sourcing", en: "CQRS + Event Sourcing" },
+          target_iteration: "4",
+        },
+        "event-driven": {
+          status: "planned",
+          lessons_planned: 3,
+          lessons_completed: 0,
+          label: { es: "Arq. Orientada a Eventos", en: "Event-Driven Architecture" },
+          target_iteration: "4",
+        },
+        "migrating-legacy": {
+          status: "planned",
+          lessons_planned: 4,
+          lessons_completed: 0,
+          label: { es: "Migrando Legacy a Hexagonal", en: "Migrating Legacy to Hexagonal" },
+          target_iteration: "4",
+        },
+        "microservices-modular-monolith": {
+          status: "planned",
+          lessons_planned: 4,
+          lessons_completed: 0,
+          label: { es: "Microservicios vs Monolito Modular", en: "Microservices vs Modular Monolith" },
+          target_iteration: "5",
+        },
+      },
+    },
+    technologies: {
+      label: { es: "Tecnologías", en: "Technologies" },
+      status: "planned",
+      target_iteration: "future",
+      systems: {},
+    },
+    languages: {
+      label: { es: "Lenguajes", en: "Languages" },
+      status: "planned",
+      target_iteration: "future",
+      systems: {},
+    },
+  },
+  infrastructure: {
+    supabase_auth: {
+      status: "planned",
+      target_iteration: "future",
+      description: "OAuth authentication with Supabase",
+    },
+    indexeddb_persistence: {
+      status: "planned",
+      target_iteration: "3",
+      description: "Replace localStorage with IndexedDB for better offline support",
+    },
+    r3f_3d_planets: {
+      status: "planned",
+      target_iteration: "2",
+      description: "React Three Fiber 3D planet visualization",
+    },
+    sandpack_interactive: {
+      status: "planned",
+      target_iteration: "2",
+      description: "Full Sandpack integration for executable code sandboxes",
+    },
+  },
+  iterations: {
+    "1": {
+      name: "Big Bang",
+      status: "in_progress",
+      goals: [
+        "Core hexagonal architecture",
+        "Next.js App Router setup",
+        "3 basic lessons (es/en)",
+        "LessonShell template",
+        "Space theme foundation",
+        "i18n (es/en)",
+        "Vitest unit tests",
+        "localStorage persistence",
+        "AGENTS.md + README.md",
+        "Docker + Dokploy config",
+      ],
+    },
+    "2": {
+      name: "Nebula",
+      status: "planned",
+      goals: [
+        "R3F 3D planet viewer",
+        "SolarSystem3D component",
+        "GalaxyMap interactive",
+        "Sandpack code sandboxes",
+        "Clean Architecture module",
+        "Testing Strategies module",
+        "Achievement system UI",
+      ],
+    },
+    "3": {
+      name: "Constellation",
+      status: "planned",
+      goals: [
+        "Onion Architecture module",
+        "DDD Tactical module",
+        "IndexedDB persistence",
+        "Advanced quiz system",
+        "Progress sync improvements",
+      ],
+    },
+    "4": {
+      name: "Supernova",
+      status: "planned",
+      goals: [
+        "CQRS + Event Sourcing module",
+        "Event-Driven Architecture module",
+        "Migrating Legacy module",
+        "Architecture comparison visualizer",
+      ],
+    },
+    "5": {
+      name: "Cosmos",
+      status: "planned",
+      goals: [
+        "Microservices module",
+        "How this site was built module",
+        "Auth with Supabase",
+        "Performance optimization",
+      ],
+    },
+  },
+};

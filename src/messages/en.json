@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "galaxy": "Galaxy",
+    "lessons": "Lessons",
+    "achievements": "Achievements"
+  },
+  "home": {
+    "title": "Cosmos Architect",
+    "subtitle": "Explore the universe of software architectures",
+    "cta": "Explore the Galaxy",
+    "badge": "Software Architecture"
+  },
+  "lesson": {
+    "backToGalaxy": "Back to Galaxy",
+    "minutes": "minutes",
+    "completed": "Lesson completed",
+    "markComplete": "Mark as Completed",
+    "completing": "Completing...",
+    "basic": "Basic",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  }
+}

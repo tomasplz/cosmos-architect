@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "galaxy": "Galaxia",
+    "lessons": "Lecciones",
+    "achievements": "Logros"
+  },
+  "home": {
+    "title": "Cosmos Architect",
+    "subtitle": "Explora el universo de las arquitecturas de software",
+    "cta": "Explorar la Galaxia",
+    "badge": "Arquitectura de Software"
+  },
+  "lesson": {
+    "backToGalaxy": "Volver a la Galaxia",
+    "minutes": "minutos",
+    "completed": "Lección completada",
+    "markComplete": "Marcar como completada",
+    "completing": "Completando...",
+    "basic": "Básico",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado"
+  }
+}

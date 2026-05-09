@@ -1,0 +1,264 @@
+---
+id: "ports-adapters"
+title_en: "Ports and Adapters in Depth"
+title_es: "Puertos y Adaptadores en Profundidad"
+level: "basic"
+module: "hexagonal-fundamentals"
+order: 3
+duration_minutes: 35
+celestial_body:
+  name: "Io"
+  type: "moon"
+  description_es: "La luna más volcánicamente activa del Sistema Solar. Orbita Júpiter y sufre intensas fuerzas de marea."
+  description_en: "The most volcanically active body in the Solar System. Orbits Jupiter and undergoes intense tidal forces."
+  real_facts:
+    - "Tiene más de 400 volcanes activos"
+    - "Su actividad se debe a las fuerzas de marea de Júpiter"
+    - "Descubierta por Galileo Galilei en 1610"
+    - "Su superficie se renueva constantemente por la lava"
+    - "No tiene cráteres de impacto visibles"
+prerequisites:
+  - "hexagonal-intro"
+  - "solid-principles"
+tags: ["ports", "adapters", "implementation", "typescript"]
+interactive_elements:
+  - type: "quiz"
+    title_es: "Quiz: Puertos y Adaptadores"
+    title_en: "Quiz: Ports and Adapters"
+    questions: 3
+  - type: "code_sandbox"
+    title_es: "Sandbox: Implementando un Puerto"
+    title_en: "Sandbox: Implementing a Port"
+    language: "typescript"
+achievement: "port-engineer"
+---
+
+# Puertos y Adaptadores en Profundidad
+
+## Anatomía de un Puerto
+
+Un puerto es una **interfaz TypeScript** que define un contrato. No contiene implementación — solo declara qué operaciones están disponibles.
+
+```typescript
+// Puerto de entrada (primario)
+interface CreateUserPort {
+  execute(command: CreateUserCommand): Promise<User>;
+}
+
+// Puerto de salida (secundario)
+interface UserRepositoryPort {
+  save(user: User): Promise<void>;
+  findByEmail(email: string): Promise<User | null>;
+}
+```
+
+## Puertos de Entrada vs Puertos de Salida
+
+### Puertos de Entrada (Driving Side)
+
+Definen **cómo el mundo exterior invoca al dominio**. Son tus casos de uso.
+
+```typescript
+// core/learning/application/ports/in/CompleteLessonPort.ts
+interface CompleteLessonCommand {
+  userId: string;
+  lessonId: string;
+  quizScore?: number;
+}
+
+interface CompleteLessonPort {
+  execute(command: CompleteLessonCommand): Promise<CompleteLessonResult>;
+}
+```
+
+### Puertos de Salida (Driven Side)
+
+Definen **cómo el dominio invoca al mundo exterior**. Son tus repositorios, servicios externos, etc.
+
+```typescript
+// core/learning/application/ports/out/ProgressRepositoryPort.ts
+interface ProgressRepositoryPort {
+  save(progress: Progress): Promise<void>;
+  getByUser(userId: string): Promise<Progress[]>;
+  getCompletedLessonIds(userId: string): Promise<Set<string>>;
+}
+```
+
+## El Servicio de Aplicación (Orquestador)
+
+El servicio implementa un puerto de entrada y usa puertos de salida:
+
+```typescript
+class CompleteLessonService implements CompleteLessonPort {
+  constructor(
+    private readonly progressRepo: ProgressRepositoryPort,  // puerto de salida
+    private readonly achievementRepo: AchievementRepositoryPort, // puerto de salida
+  ) {}
+
+  async execute(command: CompleteLessonCommand): Promise<CompleteLessonResult> {
+    // 1. Obtener progreso existente
+    const existing = await this.progressRepo.getByUserAndLesson(
+      command.userId,
+      command.lessonId,
+    );
+
+    // 2. Aplicar lógica de dominio
+    const progress = existing
+      ? existing.complete(command.quizScore)
+      : Progress.create({ userId: command.userId, lessonId: command.lessonId, completed: true });
+
+    // 3. Persistir
+    await this.progressRepo.save(progress);
+
+    // 4. Verificar logros desbloqueados
+    const completedIds = await this.progressRepo.getCompletedLessonIds(command.userId);
+    // ... lógica de logros
+
+    return { progressId: progress.id, lessonId: command.lessonId, completed: true, newAchievements: [] };
+  }
+}
+```
+
+**Punto crítico**: El servicio NO sabe si los datos van a localStorage, IndexedDB o Supabase. Solo conoce la interfaz `ProgressRepositoryPort`.
+
+## Adaptadores: La Implementación Real
+
+### En Memoria (para tests)
+
+```typescript
+class InMemoryProgressRepository implements ProgressRepositoryPort {
+  private progresses = new Map<string, Progress>();
+
+  async save(progress: Progress): Promise<void> {
+    this.progresses.set(progress.id, progress);
+  }
+
+  async getCompletedLessonIds(userId: string): Promise<Set<string>> {
+    const userProgresses = Array.from(this.progresses.values())
+      .filter(p => p.userId === userId && p.isCompleted);
+    return new Set(userProgresses.map(p => p.lessonId));
+  }
+}
+```
+
+### localStorage (para el navegador)
+
+```typescript
+class LocalStorageProgressAdapter implements ProgressRepositoryPort {
+  private readonly KEY = "cosmos-architect:progress";
+
+  async save(progress: Progress): Promise<void> {
+    const all = this.loadAll();
+    all.set(progress.id, progress);
+    localStorage.setItem(this.KEY, JSON.stringify([...all.values()]));
+  }
+
+  private loadAll(): Map<string, Progress> {
+    const raw = localStorage.getItem(this.KEY);
+    // ... deserialización
+  }
+}
+```
+
+## Composition Root (DI Manual)
+
+El composition root es donde conectas puertos con adaptadores:
+
+```typescript
+// infrastructure/web/lib/di.ts
+function getProgressRepo(): ProgressRepositoryPort {
+  return typeof window !== "undefined"
+    ? new LocalStorageProgressAdapter()
+    : new InMemoryProgressRepository();
+}
+
+export function getCompleteLessonService(): CompleteLessonPort {
+  return new CompleteLessonService(
+    getProgressRepo(),
+    getAchievementRepo(),
+  );
+}
+```
+
+## Estructura de Carpetas Recomendada
+
+```
+src/
+├── core/                           # Dominio (sin deps externas)
+│   └── learning/
+│       ├── domain/                 # Entidades, value objects
+│       ├── application/
+│       │   ├── ports/in/          # Puertos de entrada
+│       │   ├── ports/out/         # Puertos de salida
+│       │   └── services/          # Implementaciones de puertos de entrada
+│       └── infrastructure/        # Implementaciones de puertos de salida
+│           ├── persistence/       # Adaptadores de persistencia
+│           └── content/           # Adaptadores de contenido
+└── infrastructure/
+    └── web/                       # Adaptador web (Next.js)
+```
+
+## Flujo Completo de Datos
+
+```
+[Usuario] → [Navegador] → [Next.js Page]
+                │
+                ▼
+    [Composition Root (di.ts)]
+         │              │
+         ▼              ▼
+[CompleteLessonService] ← [LessonRepository (puerto)]
+         │
+         ├──→ [ProgressRepo (puerto)] → [LocalStorageAdapter]
+         └──→ [AchievementRepo (puerto)] → [InMemoryAdapter]
+```
+
+## Anti-patrones a Evitar
+
+1. **El dominio importa de React/Next.js** — NUNCA
+2. **El puerto tiene lógica** — Los puertos son solo interfaces
+3. **Un adaptador gigante** — Cada adaptador implementa UN puerto
+4. **Inyección mágica** — El DI debe ser explícito y visible
+5. **Puertos para todo** — No abstraigas lo que no cambia (YAGNI)
+
+## Ejercicio: Diseña Tu Propio Puerto
+
+Crea un puerto de salida para un servicio de notificaciones:
+
+```typescript
+// 1. Define la interfaz (puerto de salida)
+interface NotificationPort {
+  sendEmail(to: string, subject: string, body: string): Promise<void>;
+}
+
+// 2. Crea el servicio que lo usa (puerto de entrada)
+class WelcomeService {
+  constructor(private notifier: NotificationPort) {}
+
+  async execute(email: string): Promise<void> {
+    await this.notifier.sendEmail(
+      email,
+      "Bienvenido a Cosmos Architect",
+      "¡Gracias por unirte a la exploración de arquitecturas!"
+    );
+  }
+}
+
+// 3. Implementa dos adaptadores diferentes
+class ConsoleNotificationAdapter implements NotificationPort {
+  async sendEmail(to: string, subject: string, body: string): Promise<void> {
+    console.log(`[EMAIL] To: ${to}, Subject: ${subject}`);
+  }
+}
+
+// Futuro: class SendGridAdapter implements NotificationPort { ... }
+```
+
+## Resumen
+
+Los puertos y adaptadores son la esencia de la arquitectura hexagonal. Dominarlos significa:
+
+- **Puertos** = Contratos (TypeScript interfaces)
+- **Adaptadores** = Implementaciones concretas
+- **Composition Root** = Donde conectas todo
+- **El dominio manda** — La infraestructura obedece

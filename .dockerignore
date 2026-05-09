@@ -1,0 +1,5 @@
+# Ignore Docker and env files from git
+Dockerfile
+.dockerignore
+.env
+.env.local
